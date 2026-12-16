@@ -37,12 +37,11 @@
     </script>
 
     <style>
-        html, body {
+        body {
             background-color: #CFC7BD;
             color: #1C1514;
             font-family: 'Manrope', sans-serif;
             overflow-x: hidden;
-            max-width: 100vw;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -66,7 +65,7 @@
                 radial-gradient(circle at 50% 20%, rgba(110, 27, 30, 0.4), transparent 70%);
         }
 
-        /* Бегущая строка в стиле глянцевого разворота */
+        /* Бегущая строка */
         @keyframes marqueeRun {
             0% { transform: translateX(0%); }
             100% { transform: translateX(-50%); }
@@ -80,30 +79,55 @@
             animation-play-state: paused;
         }
 
-        /* Фирменные бордовые пилюли-кнопки + шёлковый блик (Shimmer) */
-        .pill-oxblood {
+        /* Плавное проявление при скролле */
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-item.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* «Дышащая» подложка за портретом тренера */
+        @keyframes breathSlow {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.03) rotate(1deg); }
+        }
+        .breath-layer {
+            animation: breathSlow 9s ease-in-out infinite;
+            transform-origin: center;
+        }
+
+        /* Деликатный шёлковый блик на кнопках */
+        @keyframes silkShimmer {
+            0%, 76% { transform: translateX(-140%) skewX(-20deg); opacity: 0; }
+            84% { opacity: 0.45; }
+            95%, 100% { transform: translateX(260%) skewX(-20deg); opacity: 0; }
+        }
+        .shimmer-btn {
             position: relative;
             overflow: hidden;
+        }
+        .shimmer-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+            animation: silkShimmer 7s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        /* Фирменные бордовые пилюли-кнопки */
+        .pill-oxblood {
             background-color: #5A1618;
             color: #F5F0E6;
             border: 1px solid #5A1618;
             transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .pill-oxblood::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -130%;
-            width: 65%;
-            height: 100%;
-            background: linear-gradient(120deg, transparent 0%, rgba(245, 240, 230, 0.22) 50%, transparent 100%);
-            transform: skewX(-20deg);
-            animation: silkShimmer 5.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-            pointer-events: none;
-        }
-        @keyframes silkShimmer {
-            0%, 62% { left: -130%; }
-            100% { left: 160%; }
         }
         .pill-oxblood:hover {
             background-color: #440E10;
@@ -113,24 +137,10 @@
         }
 
         .pill-ivory {
-            position: relative;
-            overflow: hidden;
             background-color: #F5F0E6;
             color: #5A1618;
             border: 1px solid #F5F0E6;
             transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .pill-ivory::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -130%;
-            width: 65%;
-            height: 100%;
-            background: linear-gradient(120deg, transparent 0%, rgba(90, 22, 24, 0.14) 50%, transparent 100%);
-            transform: skewX(-20deg);
-            animation: silkShimmer 6.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-            pointer-events: none;
         }
         .pill-ivory:hover {
             background-color: #CFC7BD;
@@ -164,18 +174,9 @@
             transform: translateY(-2px);
         }
 
-        /* Журнальная тень */
+        /* Журнальная тень для фото-вклеек */
         .glossy-shadow {
             box-shadow: 0 24px 60px -16px rgba(28, 21, 20, 0.25);
-        }
-
-        /* Плавное увеличение кадров кейсов и отзывов по клику */
-        .zoomable-photo {
-            cursor: zoom-in;
-            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .zoomable-photo:hover {
-            transform: scale(1.025);
         }
 
         /* Аккордеон FAQ */
@@ -186,7 +187,7 @@
             transition: max-height 0.42s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.3s ease;
         }
         .faq-row.open .faq-body {
-            max-height: 520px;
+            max-height: 450px;
             opacity: 1;
         }
         .faq-row.open .faq-plus {
@@ -196,7 +197,7 @@
             border-color: #5A1618;
         }
 
-        /* Полноэкранное меню-шторка */
+        /* Выезжающее полноэкранное меню-шторка */
         #fullscreenDrawer {
             transition: opacity 0.4s ease, visibility 0.4s ease;
         }
@@ -211,129 +212,58 @@
             pointer-events: auto;
         }
 
-        /* ==================== ЖУРНАЛЬНЫЕ АНИМАЦИИ ==================== */
-        /* 1. Плавное всплытие при скролле (Scroll Reveal) */
-        .reveal-item {
-            opacity: 0;
-            transform: translateY(26px);
-            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: opacity, transform;
+        /* Увеличивающиеся фото при клике */
+        .zoomable-photo {
+            cursor: zoom-in;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .reveal-item.is-visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* 2. Плавное появление первого экрана при загрузке */
-        @keyframes heroRise {
-            0% {
-                opacity: 0;
-                transform: translateY(22px) scale(0.985);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-        .hero-animate-1 {
-            animation: heroRise 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
-        }
-        .hero-animate-2 {
-            animation: heroRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
-        }
-        .hero-animate-3 {
-            animation: heroRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
-        }
-
-        /* 3. Рисующиеся от руки каллиграфические стрелки на первом экране */
-        .draw-arrow path {
-            stroke-dasharray: 220;
-            stroke-dashoffset: 220;
-            animation: drawStroke 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.7s forwards;
-        }
-        @keyframes drawStroke {
-            to { stroke-dashoffset: 0; }
-        }
-
-        /* 4. Дышащая органическая подложка у портрета тренера (эффект диафрагмального дыхания) */
-        @keyframes breatheBack {
-            0%, 100% { transform: scale(1) rotate(0deg); }
-            50% { transform: scale(1.045) rotate(2.2deg); }
-        }
-        @keyframes breatheFront {
-            0%, 100% { transform: scale(1) rotate(0deg); }
-            50% { transform: scale(0.97) rotate(-1.8deg); }
-        }
-        .blob-breathe-back {
-            transform-origin: center;
-            animation: breatheBack 8.5s ease-in-out infinite;
-        }
-        .blob-breathe-front {
-            transform-origin: center;
-            animation: breatheFront 7.5s ease-in-out infinite;
-        }
-
-        /* 5. Мягкое парение вклеенного кадра при прокрутке */
-        .parallax-card {
-            transition: transform 0.25s ease-out;
-            will-change: transform;
-        }
-
-        /* Уважение настроек пользователя при отключении анимаций */
-        @media (prefers-reduced-motion: reduce) {
-            .reveal-item, .hero-animate-1, .hero-animate-2, .hero-animate-3,
-            .draw-arrow path, .blob-breathe-back, .blob-breathe-front,
-            .pill-oxblood::after, .pill-ivory::after {
-                animation: none !important;
-                transition: none !important;
-                opacity: 1 !important;
-                transform: none !important;
-                stroke-dashoffset: 0 !important;
-            }
+        .zoomable-photo:hover {
+            transform: scale(1.015);
         }
     </style>
 </head>
 <body class="bg-stoneWarm text-espresso selection:bg-oxblood selection:text-ivory">
 
-    <!-- ==================== ХЕДЕР В ЦВЕТ ФОНА ПЕРВОЙ СТРАНИЦЫ (#CFC7BD) ==================== -->
+    <!-- ==================== ХЕДЕР ==================== -->
     <header class="sticky top-0 z-40 bg-stoneWarm/95 backdrop-blur-sm border-b border-espresso/10">
-        <div class="max-w-[1380px] mx-auto px-2.5 min-[375px]:px-4 sm:px-8 lg:px-12 h-14 sm:h-20 flex items-center justify-between gap-1.5 sm:gap-2">
+        <div class="max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-3">
             
             <!-- Слева: Имя -->
-            <a href="#" class="font-serif text-[10px] min-[360px]:text-[11px] min-[400px]:text-[13px] sm:text-xl lg:text-[22px] tracking-[0.03em] min-[375px]:tracking-[0.06em] sm:tracking-[0.14em] uppercase text-espresso hover:text-oxblood transition-colors whitespace-nowrap leading-none">
+            <a href="#" class="font-serif text-base sm:text-xl lg:text-[22px] tracking-[0.14em] uppercase text-espresso hover:text-oxblood transition-colors whitespace-nowrap">
                 КРИСТИНА НЕФЁДОВА
             </a>
 
-            <!-- Справа: ТОЛЬКО кнопка «ПРИСОЕДИНИТЬСЯ» и кнопка открытия меню -->
+            <!-- Справа: кнопка «ПРИСОЕДИНИТЬСЯ» и кнопка открытия меню -->
             <div class="flex items-center gap-2.5 sm:gap-4">
-                <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-oxblood rounded-full px-4 sm:px-7 py-2 sm:py-2.5 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.18em] cursor-pointer whitespace-nowrap inline-flex items-center justify-center">
+                <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-oxblood shimmer-btn rounded-full px-4 sm:px-7 py-2 sm:py-2.5 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.18em] cursor-pointer whitespace-nowrap inline-flex items-center justify-center">
                     ПРИСОЕДИНИТЬСЯ
                 </a>
 
                 <button id="openDrawerBtn" aria-label="Открыть меню" class="group flex items-center gap-2.5 rounded-full px-3.5 sm:px-5 py-2 sm:py-2.5 border border-espresso/25 hover:border-oxblood text-espresso hover:text-oxblood transition-colors cursor-pointer">
                     <span class="hidden sm:inline text-[11px] font-medium uppercase tracking-[0.2em]">МЕНЮ</span>
-                    <span class="flex flex-col justify-center gap-[3.5px] sm:gap-[4px] w-3.5 sm:w-4">
+                    <span class="flex flex-col justify-center gap-[4px] w-4">
                         <span class="block h-[1.5px] w-full bg-current transition-transform group-hover:translate-x-0.5"></span>
-                        <span class="block h-[1.5px] w-2.5 sm:w-3 bg-current ml-auto transition-transform group-hover:-translate-x-0.5"></span>
+                        <span class="block h-[1.5px] w-3 bg-current ml-auto transition-transform group-hover:-translate-x-0.5"></span>
                     </span>
                 </button>
             </div>
 
         </div>
-        <!-- Тончайшая винно-бордовая линия прогресса чтения -->
-        <div class="w-full h-[2px] bg-transparent overflow-hidden">
-            <div id="scrollProgressBar" class="h-full bg-oxblood w-0 transition-[width] duration-75 ease-out"></div>
+
+        <!-- Тонкая линия прогресса чтения -->
+        <div class="w-full h-[2px] bg-espresso/10">
+            <div id="readingProgressBar" class="h-full bg-oxblood w-0 transition-[width] duration-150"></div>
         </div>
     </header>
 
     <!-- ==================== ПОЛНОЭКРАННОЕ ВИННО-БОРДОВОЕ МЕНЮ-ШТОРКА ==================== -->
-    <div id="fullscreenDrawer" class="drawer-closed fixed inset-0 z-50 bg-oxbloodDeep text-ivory flex flex-col justify-between p-5 sm:p-12 overflow-y-auto">
+    <div id="fullscreenDrawer" class="drawer-closed fixed inset-0 z-50 bg-oxbloodDeep text-ivory flex flex-col justify-between p-6 sm:p-12 overflow-y-auto">
         <!-- Верхняя полоса меню -->
-        <div class="max-w-[1380px] w-full mx-auto flex items-center justify-between border-b border-ivory/15 pb-4 sm:pb-5 gap-3">
-            <span class="font-serif text-base sm:text-2xl tracking-[0.12em] uppercase text-ivory">
+        <div class="max-w-[1380px] w-full mx-auto flex items-center justify-between border-b border-ivory/15 pb-5">
+            <span class="font-serif text-lg sm:text-2xl tracking-[0.14em] uppercase text-ivory">
                 КРИСТИНА НЕФЁДОВА
             </span>
-            <button id="closeDrawerBtn" class="flex items-center gap-2 rounded-full px-4 sm:px-5 py-2 border border-ivory/30 hover:border-ivory text-[10px] sm:text-[11px] uppercase tracking-[0.2em] cursor-pointer transition-colors">
+            <button id="closeDrawerBtn" type="button" class="flex items-center gap-2.5 rounded-full px-5 py-2 border border-ivory/30 hover:border-ivory text-[11px] uppercase tracking-[0.2em] cursor-pointer transition-colors">
                 <span>ЗАКРЫТЬ</span>
                 <span class="text-base leading-none">✕</span>
             </button>
@@ -344,57 +274,61 @@
             <ul class="lg:col-span-8 space-y-3 sm:space-y-4">
                 <li>
                     <a href="#results" class="drawer-link group flex items-baseline gap-4 font-serif text-3xl sm:text-5xl lg:text-6xl text-ivory hover:text-stoneWarm transition-colors">
-                        <span class="font-mono text-xs text-stoneWarm/70">1</span>
+                        <span class="font-mono text-xs text-stoneWarm/70">01</span>
                         <span>Результаты за 4 недели</span>
                     </a>
                 </li>
                 <li>
                     <a href="#program" class="drawer-link group flex items-baseline gap-4 font-serif text-3xl sm:text-5xl lg:text-6xl text-ivory hover:text-stoneWarm transition-colors">
-                        <span class="font-mono text-xs text-stoneWarm/70">2</span>
+                        <span class="font-mono text-xs text-stoneWarm/70">02</span>
                         <span>Готовая программа тренировок</span>
                     </a>
                 </li>
                 <li>
                     <a href="#workouts" class="drawer-link group flex items-baseline gap-4 font-serif text-3xl sm:text-5xl lg:text-6xl text-ivory hover:text-stoneWarm transition-colors">
-                        <span class="font-mono text-xs text-stoneWarm/70">3</span>
+                        <span class="font-mono text-xs text-stoneWarm/70">03</span>
                         <span>Какие будут тренировки</span>
                     </a>
                 </li>
                 <li>
                     <a href="#format" class="drawer-link group flex items-baseline gap-4 font-serif text-3xl sm:text-5xl lg:text-6xl text-ivory hover:text-stoneWarm transition-colors">
-                        <span class="font-mono text-xs text-stoneWarm/70">4</span>
+                        <span class="font-mono text-xs text-stoneWarm/70">04</span>
                         <span>Как проходят занятия и инвентарь</span>
                     </a>
                 </li>
                 <li>
                     <a href="#trainer" class="drawer-link group flex items-baseline gap-4 font-serif text-3xl sm:text-5xl lg:text-6xl text-ivory hover:text-stoneWarm transition-colors">
-                        <span class="font-mono text-xs text-stoneWarm/70">5</span>
+                        <span class="font-mono text-xs text-stoneWarm/70">05</span>
                         <span>Ваш тренер</span>
                     </a>
                 </li>
                 <li>
                     <a href="#faq" class="drawer-link group flex items-baseline gap-4 font-serif text-3xl sm:text-5xl lg:text-6xl text-ivory hover:text-stoneWarm transition-colors">
-                        <span class="font-mono text-xs text-stoneWarm/70">6</span>
+                        <span class="font-mono text-xs text-stoneWarm/70">06</span>
                         <span>Частые вопросы</span>
                     </a>
                 </li>
             </ul>
 
             <div class="lg:col-span-4 bg-oxblood/70 border border-ivory/15 rounded-3xl p-7 sm:p-8 space-y-5">
-                <div class="flex items-center justify-between gap-2">
-                    <p class="font-script text-2xl text-stoneWarm">Клуб «Горячие тела»</p>
-                    <span class="font-mono text-[10px] uppercase tracking-[0.2em] px-3 py-1 rounded-full border border-ivory/25 text-ivory whitespace-nowrap">
-                        Старт 11 января
-                    </span>
+                <div class="inline-flex items-center gap-2 bg-ivory/15 border border-ivory/25 px-3.5 py-1 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-ivory"></span>
+                    <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-ivory">СТАРТ КЛУБА — 11&nbsp;ЯНВАРЯ</span>
                 </div>
+                <p class="font-script text-2xl text-stoneWarm">Клуб «Горячие тела»</p>
                 <p class="font-serif text-2xl sm:text-3xl leading-snug text-ivory">
                     Осанка, плоский живот и восстановление тазового дна
                 </p>
-                <div class="flex items-baseline gap-3 pt-1 shrink-0 whitespace-nowrap">
-                    <span class="font-serif text-4xl text-ivory whitespace-nowrap">4990&nbsp;Р</span>
-                    <span class="font-serif text-xl text-stoneWarm/60 line-through whitespace-nowrap">7990&nbsp;Р</span>
+                <div class="space-y-1.5 pt-1">
+                    <div class="flex items-baseline gap-3 shrink-0 whitespace-nowrap">
+                        <span class="font-serif text-4xl text-ivory whitespace-nowrap">4490&nbsp;Р</span>
+                        <span class="font-serif text-xl text-stoneWarm/60 line-through whitespace-nowrap">7990&nbsp;Р</span>
+                    </div>
+                    <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-stoneWarm/85">
+                        Цена действует до 31 декабря
+                    </p>
                 </div>
-                <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" onclick="closeDrawer();" class="pill-ivory w-full rounded-full py-4 text-xs font-semibold uppercase tracking-[0.2em] cursor-pointer inline-flex items-center justify-center">
+                <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" onclick="closeDrawer();" class="pill-ivory shimmer-btn w-full rounded-full py-4 text-xs font-semibold uppercase tracking-[0.2em] cursor-pointer inline-flex items-center justify-center">
                     ПРИСОЕДИНИТЬСЯ
                 </a>
                 <div class="pt-2 flex flex-col gap-2 text-xs text-stoneWarm">
@@ -407,24 +341,23 @@
         <!-- Низ шторки -->
         <div class="max-w-[1380px] w-full mx-auto border-t border-ivory/15 pt-4 flex flex-wrap justify-between gap-4 text-[11px] font-mono uppercase tracking-widest text-stoneWarm/80">
             <span>КЛУБ «ГОРЯЧИЕ ТЕЛА: ОСАНКА И ТАЗОВОЕ ДНО»</span>
-            <span>СТАРТ КЛУБА 11 ЯНВАРЯ • ДОСТУП 1 МЕСЯЦ</span>
+            <span>СТАРТ КЛУБА — 11&nbsp;ЯНВАРЯ • ДОСТУП 1 МЕСЯЦ</span>
         </div>
     </div>
 
-    <!-- ==================== 1. HERO-СЕКЦИЯ В СТИЛЕ РЕФЕРЕНСА ==================== -->
+    <!-- ==================== 1. HERO-СЕКЦИЯ ==================== -->
     <section class="relative bg-stoneWarm paper-grain pt-8 sm:pt-12 overflow-hidden">
         <div class="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 relative">
             
-            <!-- Огромный журнальный заголовок с плавным появлением -->
-            <div class="hero-animate-1 w-full max-w-5xl mx-auto text-center relative z-20 select-none px-1">
-                <div class="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-                    <span class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.26em] text-oxblood">
+            <!-- Огромный журнальный заголовок -->
+            <div class="w-full max-w-5xl mx-auto text-center relative z-20 select-none px-1">
+                <div class="inline-flex flex-wrap items-center justify-center gap-2.5 mb-3 sm:mb-4">
+                    <span class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.28em] text-oxblood">
                         КЛУБ С КРИСТИНОЙ НЕФЁДОВОЙ
                     </span>
                     <span class="text-oxblood/40 hidden sm:inline">•</span>
-                    <span class="inline-flex items-center gap-2 bg-oxblood text-ivory rounded-full px-3.5 py-1 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] shadow-sm">
-                        <span class="w-1.5 h-1.5 rounded-full bg-ivory animate-pulse"></span>
-                        СТАРТ КЛУБА — 11 ЯНВАРЯ
+                    <span class="bg-oxblood text-ivory font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] px-3.5 py-1 rounded-full shadow-sm">
+                        СТАРТ КЛУБА — 11&nbsp;ЯНВАРЯ
                     </span>
                 </div>
                 <h1 class="font-serif uppercase text-[clamp(2.5rem,8.2vw,7.2rem)] leading-[0.92] tracking-[-0.02em] text-oxblood font-normal">
@@ -433,74 +366,82 @@
                 <p class="font-infant italic text-[clamp(1.45rem,3vw,2.6rem)] leading-tight text-oxbloodDeep mt-2 sm:mt-3">
                     осанка и тазовое дно
                 </p>
+                <p class="font-script text-xl sm:text-2xl text-oxblood/90 mt-1.5">
+                    Старт клуба — 11&nbsp;января
+                </p>
             </div>
 
-            <!-- Композиция: левые выноски + центральная обложка (images/hero.jpg) + правые выноски и кнопка -->
+            <!-- Композиция: левые выноски со стрелками + центральный портрет + правые выноски и кнопка -->
             <div class="relative z-10 mt-6 sm:mt-8 lg:mt-10 grid grid-cols-1 lg:grid-cols-12 items-end gap-6 lg:gap-4">
                 
-                <!-- Левая колонка: редакционные выноски с рисующимися стрелками -->
-                <div class="hero-animate-3 lg:col-span-4 grid grid-cols-2 lg:flex lg:flex-col justify-between lg:justify-center gap-3 sm:gap-4 lg:gap-14 pb-2 lg:pb-24 order-2 lg:order-1">
+                <!-- Левая колонка -->
+                <div class="lg:col-span-4 flex flex-row lg:flex-col justify-between lg:justify-center gap-4 lg:gap-14 pb-4 lg:pb-24 order-2 lg:order-1">
                     
-                    <div class="bg-ivory/45 lg:bg-transparent p-3.5 lg:p-0 rounded-sm border border-espresso/10 lg:border-0 max-w-full lg:max-w-[225px]">
-                        <p class="font-mono text-[9px] min-[375px]:text-[10px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.16em] leading-relaxed text-espresso">
-                            ДОМАШНИЕ ТРЕНИРОВКИ ДЛЯ ЗДОРОВОЙ ОСАНКИ И ПЛОСКОГО ЖИВОТА
+                    <div class="max-w-[220px]">
+                        <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] leading-relaxed text-espresso">
+                            ДОМАШНИЕ ТРЕНИРОВКИ<br>
+                            ДЛЯ ЗДОРОВОЙ ОСАНКИ<br>
+                            И ПЛОСКОГО ЖИВОТА
                         </p>
-                        <svg class="draw-arrow hidden lg:block w-16 h-11 text-espresso/80 mt-2 ml-16" viewBox="0 0 72 46" fill="none">
+                        <svg class="hidden lg:block w-16 h-11 text-espresso/80 mt-2 ml-16" viewBox="0 0 72 46" fill="none">
                             <path d="M4 8C20 8 31 24 21 32C14 37 9 29 17 24C27 18 47 26 65 36M65 36L57 29M65 36L56 39" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
 
-                    <div class="bg-ivory/45 lg:bg-transparent p-3.5 lg:p-0 rounded-sm border border-espresso/10 lg:border-0 max-w-full lg:max-w-[215px] lg:ml-10">
-                        <p class="font-mono text-[9px] min-[375px]:text-[10px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.16em] leading-relaxed text-espresso">
-                            1000+ ЖЕНЩИН ОБРЕЛИ РОВНУЮ ОСАНКУ И ЗДОРОВЬЕ ТАЗОВОГО ДНА
+                    <div class="max-w-[210px] lg:ml-10">
+                        <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] leading-relaxed text-espresso">
+                            1000+ ЖЕНЩИН<br>
+                            ОБРЕЛИ РОВНУЮ ОСАНКУ<br>
+                            И ЗДОРОВЬЕ ТАЗОВОГО ДНА
                         </p>
-                        <svg class="draw-arrow hidden lg:block w-16 h-9 text-espresso/80 mt-2 ml-12" viewBox="0 0 72 36" fill="none">
+                        <svg class="hidden lg:block w-16 h-9 text-espresso/80 mt-2 ml-12" viewBox="0 0 72 36" fill="none">
                             <path d="M4 16C24 30 46 28 65 13M65 13L56 12M65 13L61 21" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
 
                 </div>
 
-                <!-- Центральный арочный кадр обложки (images/hero.jpg) -->
-                <div class="hero-animate-2 lg:col-span-4 flex justify-center order-1 lg:order-2">
-                    <div class="relative w-full max-w-[310px] sm:max-w-[400px] lg:max-w-[440px]">
-                        <div class="absolute -inset-x-2 -top-2 bottom-0 border-t border-x border-oxblood/35 rounded-t-full pointer-events-none"></div>
-                        <div class="relative overflow-hidden rounded-t-full bg-oxbloodDeep aspect-[3/4] glossy-shadow group">
+                <!-- Центральный портрет -->
+                <div class="lg:col-span-4 flex justify-center order-1 lg:order-2">
+                    <div class="relative w-full max-w-[360px] sm:max-w-[420px] lg:max-w-[450px]">
+                        <div class="absolute -inset-x-2.5 -top-2.5 bottom-0 border-t border-x border-oxblood/35 rounded-t-[220px] pointer-events-none"></div>
+                        <div class="relative overflow-hidden rounded-t-[215px] bg-oxbloodDeep aspect-[3/3.75] glossy-shadow">
                             <img 
                                 src="images/hero.jpg" 
-                                alt="Клуб Горячие тела — Кристина Нефёдова" 
-                                class="w-full h-full object-cover object-[50%_26%] transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
+                                onerror="this.onerror=null;this.src='https://placehold.co/650x820/5A1618/F5F0E6?text=Кристина+Нефёдова';"
+                                alt="Кристина Нефёдова — Клуб Горячие тела" 
+                                class="zoomable-photo w-full h-full object-cover object-[50%_18%] contrast-[1.06] brightness-[0.96]"
                             >
-                            <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-oxbloodDeep/45 to-transparent pointer-events-none"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-oxbloodDeep/65 via-oxblood/10 to-transparent pointer-events-none"></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Правая колонка: выноска + бордовая пилюля-кнопка и цена -->
-                <div class="hero-animate-3 lg:col-span-4 flex flex-col items-center lg:items-end text-center lg:text-right justify-between lg:justify-center gap-5 lg:gap-12 pb-8 lg:pb-20 order-3">
+                <!-- Правая колонка -->
+                <div class="lg:col-span-4 flex flex-col items-center lg:items-end text-center lg:text-right justify-between lg:justify-center gap-6 lg:gap-12 pb-8 lg:pb-20 order-3">
                     
-                    <div class="max-w-[260px] lg:max-w-[230px] lg:mr-4">
-                        <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.16em] leading-relaxed text-espresso">
-                            ВОССТАНОВЛЕНИЕ ТАЗОВОГО ДНА И КОРРЕКЦИЯ ЗА 20 МИНУТ В ДЕНЬ
+                    <div class="max-w-[230px] lg:mr-4">
+                        <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] leading-relaxed text-espresso">
+                            ВОССТАНОВЛЕНИЕ<br>
+                            ТАЗОВОГО ДНА И КОРРЕКЦИЯ<br>
+                            ЗА 20 МИНУТ В ДЕНЬ
                         </p>
-                        <svg class="draw-arrow hidden lg:block w-16 h-11 text-espresso/80 mt-2 mr-auto" viewBox="0 0 72 46" fill="none">
+                        <svg class="hidden lg:block w-16 h-11 text-espresso/80 mt-2 mr-auto" viewBox="0 0 72 46" fill="none">
                             <path d="M66 8C48 10 38 25 49 33C56 38 61 29 52 24C41 18 22 25 6 35M6 35L15 30M6 35L14 39" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
 
-                    <div class="flex flex-col items-center lg:items-end gap-3 w-full sm:w-auto">
-                        <div class="text-center lg:text-right mb-0.5">
-                            <span class="font-script text-2xl sm:text-[26px] text-oxblood block leading-none">
-                                Старт потока — 11 января
-                            </span>
-                        </div>
-                        <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-oxblood rounded-full px-10 py-4 text-xs font-medium uppercase tracking-[0.22em] w-full sm:w-auto cursor-pointer shadow-lg whitespace-nowrap inline-flex items-center justify-center">
+                    <div class="flex flex-col items-center lg:items-end gap-2.5 w-full sm:w-auto">
+                        <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-oxblood shimmer-btn rounded-full px-10 py-4 text-xs font-medium uppercase tracking-[0.22em] w-full sm:w-auto cursor-pointer shadow-lg whitespace-nowrap inline-flex items-center justify-center">
                             ПРИСОЕДИНИТЬСЯ
                         </a>
                         <div class="flex items-baseline gap-3 px-2 shrink-0 whitespace-nowrap">
-                            <span class="font-serif text-3xl sm:text-4xl font-semibold text-oxblood whitespace-nowrap">4990&nbsp;Р</span>
+                            <span class="font-serif text-3xl sm:text-4xl font-semibold text-oxblood whitespace-nowrap">4490&nbsp;Р</span>
                             <span class="font-serif text-xl text-espresso/50 line-through whitespace-nowrap">7990&nbsp;Р</span>
                         </div>
+                        <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-espresso/75 px-2">
+                            Цена действует до 31 декабря
+                        </p>
                     </div>
 
                 </div>
@@ -511,66 +452,75 @@
         <!-- Богатая винно-бордовая полоса внизу первого экрана -->
         <div class="bg-oxblood text-ivory py-4 sm:py-5 border-t border-oxbloodDeep relative z-20">
             <div class="max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-12 flex flex-wrap items-center justify-between gap-4 text-[10px] sm:text-xs font-mono uppercase tracking-[0.22em]">
-                <span>• СТАРТ КЛУБА 11 ЯНВАРЯ</span>
-                <span>• 12 ОСНОВНЫХ КОМПЛЕКСОВ ПО 20 МИНУТ</span>
+                <span>• СТАРТ КЛУБА — 11&nbsp;ЯНВАРЯ</span>
                 <span>• ИНДИВИДУАЛЬНАЯ ДИАГНОСТИКА ОСАНКИ</span>
+                <span>• ЛИЧНАЯ ОБРАТНАЯ СВЯЗЬ В ЧАТЕ</span>
             </div>
         </div>
     </section>
 
     <!-- ==================== 2. РЕДАКЦИОННЫЙ БЛОК НА АЙВОРИ ==================== -->
-    <section class="bg-ivory text-espresso pt-16 sm:pt-28 pb-10 sm:pb-12 overflow-hidden">
+    <section class="bg-ivory text-espresso pt-20 sm:pt-28 pb-12 overflow-hidden">
         <div class="max-w-[1220px] mx-auto px-4 sm:px-8 lg:px-12">
             
+            <!-- Рукописный росчерк + крупный центрированный заголовок антиквой -->
             <div class="reveal-item relative max-w-4xl mx-auto text-center">
                 <p class="font-script text-2xl sm:text-4xl text-oxblood -rotate-2 mb-2 sm:mb-3">
                     Для каждой женщины, которая выбирает себя...
                 </p>
-                <h2 class="font-serif uppercase text-2xl min-[375px]:text-3xl sm:text-5xl md:text-[54px] leading-[1.1] tracking-[-0.01em] text-espresso font-normal">
+                <h2 class="font-serif uppercase text-3xl sm:text-5xl md:text-[54px] leading-[1.08] tracking-[-0.01em] text-espresso font-normal">
                     ДОМАШНИЕ ТРЕНИРОВКИ ДЛЯ ЗДОРОВОЙ ОСАНКИ, ПЛОСКОГО ЖИВОТА И ВОССТАНОВЛЕНИЯ ТАЗОВОГО ДНА
                 </h2>
             </div>
 
             <!-- Асимметричная журнальная вёрстка в 2 колонки -->
-            <div class="mt-10 sm:mt-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
+            <div class="mt-14 sm:mt-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
                 
-                <!-- Левая колонка: манифест + редакционный кадр (images/editorial.jpg) с лёгким параллаксом -->
-                <div class="reveal-item lg:col-span-5 space-y-8 sm:space-y-10">
-                    <p class="font-mono text-xs sm:text-[13px] uppercase leading-[1.85] tracking-[0.05em] text-espresso/90 max-w-md">
+                <!-- Левая колонка -->
+                <div class="reveal-item lg:col-span-5 space-y-10">
+                    <p class="font-mono text-xs sm:text-[13px] uppercase leading-[1.85] tracking-[0.06em] text-espresso/90 max-w-md">
                         ВОССТАНОВЛЕНИЕ БЕЗ ИЗНУРЯЮЩИХ НАГРУЗОК И ЖЁСТКИХ ДИЕТ. МЯГКАЯ, НО ГЛУБОКАЯ РАБОТА С ДЫХАНИЕМ, НЕЙРОФИТНЕСОМ И ГЛУБОКИМИ МЫШЦАМИ КОРА ВОЗВРАЩАЕТ ТЕЛУ ЛЁГКОСТЬ, СТАТЬ И ЧУВСТВЕННОСТЬ.
                     </p>
 
-                    <div class="parallax-card relative max-w-[330px] mx-auto lg:mx-0">
-                        <div class="absolute -bottom-2.5 -right-2.5 w-full h-full bg-oxblood rounded-sm pointer-events-none"></div>
-                        <div class="relative overflow-hidden aspect-[4/4.5] bg-oxbloodDeep glossy-shadow group">
+                    <!-- Вклеенный вертикальный портрет -->
+                    <div class="relative max-w-[340px] mx-auto lg:mx-0">
+                        <div class="absolute -bottom-3 -right-3 w-full h-full bg-oxblood rounded-sm pointer-events-none"></div>
+                        <div class="relative overflow-hidden aspect-[4/4.6] bg-oxbloodDeep glossy-shadow">
                             <img 
                                 src="images/editorial.jpg" 
-                                alt="Эстетика осанки и женского здоровья — Кристина Нефёдова" 
-                                class="w-full h-full object-cover object-[50%_22%] transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
+                                onerror="this.onerror=null;this.src='https://placehold.co/600x700/5A1618/F5F0E6?text=Эстетика+тела';"
+                                alt="Эстетика осанки и женского здоровья" 
+                                class="zoomable-photo parallax-photo w-full h-full object-cover object-[50%_18%] contrast-[1.08]"
                             >
+                            <div class="absolute inset-0 bg-oxblood/20 mix-blend-multiply pointer-events-none"></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Правая колонка: редакционный текст + бордовая кнопка -->
-                <div class="reveal-item lg:col-span-7 lg:pl-10 flex flex-col justify-center space-y-8 sm:space-y-10">
-
-                    <div class="space-y-5 sm:space-y-6 max-w-lg">
+                <!-- Правая колонка -->
+                <div class="reveal-item lg:col-span-7 lg:pl-10 flex flex-col justify-between space-y-10">
+                    
+                    <div class="space-y-6 max-w-lg">
                         <p class="font-mono text-xs sm:text-[13px] leading-[1.9] text-espresso/85">
                             Когда таз выровнен, диафрагма свободно двигается, а мышцы тазового дна работают без гипертонуса — уходит выпирающий животик, расправляются плечи, исчезают боли в спине и шее, а лицо и тело избавляются от отёков.
                         </p>
                         <p class="font-mono text-xs sm:text-[13px] leading-[1.9] text-oxblood font-medium">
-                            Первые ощутимые изменения вы заметите уже через 2 недели регулярной практики, а через 4 недели тело буквально перестроится.
+                            Первые ощутимые изменения вы заметите уже через 2 недели регулярной практики, а через 4 недели тело буквально перестроится. Старт клуба — 11&nbsp;января.
                         </p>
 
-                        <div class="pt-3 flex flex-wrap items-center gap-5">
-                            <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-oxblood rounded-full px-9 py-4 text-xs font-medium uppercase tracking-[0.2em] cursor-pointer inline-flex items-center justify-center whitespace-nowrap">
-                                ПРИСОЕДИНИТЬСЯ
-                            </a>
-                            <div class="flex items-baseline gap-2.5 shrink-0 whitespace-nowrap">
-                                <span class="font-serif text-3xl font-semibold text-oxblood whitespace-nowrap">4990&nbsp;Р</span>
-                                <span class="font-serif text-lg text-espresso/45 line-through whitespace-nowrap">7990&nbsp;Р</span>
+                        <div class="pt-3 flex flex-col items-start gap-2">
+                            <div class="flex flex-wrap items-center gap-5">
+                                <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-oxblood shimmer-btn rounded-full px-9 py-4 text-xs font-medium uppercase tracking-[0.2em] cursor-pointer inline-flex items-center justify-center whitespace-nowrap">
+                                    ПРИСОЕДИНИТЬСЯ
+                                </a>
+                                <div class="flex items-baseline gap-2.5 shrink-0 whitespace-nowrap">
+                                    <span class="font-serif text-3xl font-semibold text-oxblood whitespace-nowrap">4490&nbsp;Р</span>
+                                    <span class="font-serif text-lg text-espresso/45 line-through whitespace-nowrap">7990&nbsp;Р</span>
+                                </div>
                             </div>
+                            <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-espresso/75">
+                                Цена действует до 31 декабря
+                            </p>
                         </div>
                     </div>
 
@@ -579,337 +529,360 @@
             </div>
         </div>
 
-        <!-- Полноширинная бегущая строка -->
-        <div class="mt-16 sm:mt-28 pt-6 border-t border-espresso/15 overflow-hidden select-none">
+        <!-- Бегущая строка -->
+        <div class="mt-20 sm:mt-28 pt-6 border-t border-espresso/15 overflow-hidden select-none">
             <div class="marquee-track flex items-center">
-                <div class="flex items-center space-x-8 sm:space-x-10 pr-8 sm:pr-10 font-serif uppercase text-4xl sm:text-7xl lg:text-[88px] leading-none tracking-[-0.01em] text-oxblood">
+                <div class="flex items-center space-x-10 pr-10 font-serif uppercase text-5xl sm:text-7xl lg:text-[88px] leading-none tracking-[-0.01em] text-oxblood">
                     <span>РЕЗУЛЬТАТЫ</span>
-                    <span class="text-espresso/35 text-2xl sm:text-3xl">✦</span>
+                    <span class="text-espresso/35 text-3xl">✦</span>
                     <span class="text-espresso">ОСАНКА</span>
-                    <span class="text-espresso/35 text-2xl sm:text-3xl">✦</span>
+                    <span class="text-espresso/35 text-3xl">✦</span>
                     <span>ТАЗОВОЕ ДНО</span>
-                    <span class="text-espresso/35 text-2xl sm:text-3xl">✦</span>
+                    <span class="text-espresso/35 text-3xl">✦</span>
                     <span class="text-espresso">ПЛОСКИЙ ЖИВОТ</span>
-                    <span class="text-espresso/35 text-2xl sm:text-3xl">✦</span>
+                    <span class="text-espresso/35 text-3xl">✦</span>
                     <span>ЭНЕРГИЯ</span>
-                    <span class="text-espresso/35 text-2xl sm:text-3xl">✦</span>
+                    <span class="text-espresso/35 text-3xl">✦</span>
                 </div>
-                <div class="flex items-center space-x-8 sm:space-x-10 pr-8 sm:pr-10 font-serif uppercase text-4xl sm:text-7xl lg:text-[88px] leading-none tracking-[-0.01em] text-oxblood" aria-hidden="true">
+                <div class="flex items-center space-x-10 pr-10 font-serif uppercase text-5xl sm:text-7xl lg:text-[88px] leading-none tracking-[-0.01em] text-oxblood" aria-hidden="true">
                     <span>РЕЗУЛЬТАТЫ</span>
-                    <span class="text-espresso/35 text-2xl sm:text-3xl">✦</span>
+                    <span class="text-espresso/35 text-3xl">✦</span>
                     <span class="text-espresso">ОСАНКА</span>
-                    <span class="text-espresso/35 text-2xl sm:text-3xl">✦</span>
+                    <span class="text-espresso/35 text-3xl">✦</span>
                     <span>ТАЗОВОЕ ДНО</span>
-                    <span class="text-espresso/35 text-2xl sm:text-3xl">✦</span>
+                    <span class="text-espresso/35 text-3xl">✦</span>
                     <span class="text-espresso">ПЛОСКИЙ ЖИВОТ</span>
-                    <span class="text-espresso/35 text-2xl sm:text-3xl">✦</span>
+                    <span class="text-espresso/35 text-3xl">✦</span>
                     <span>ЭНЕРГИЯ</span>
-                    <span class="text-espresso/35 text-2xl sm:text-3xl">✦</span>
+                    <span class="text-espresso/35 text-3xl">✦</span>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- ==================== 3. РЕЗУЛЬТАТЫ ЗА 4 НЕДЕЛИ (ЧЕРЕДОВАНИЕ КЕЙСОВ И ПО 3 ПУНКТА ТЕКСТА) ==================== -->
-    <section id="results" class="blinds-shadow-bg text-ivory py-16 sm:py-28 relative overflow-hidden">
+    <!-- ==================== 3. РЕЗУЛЬТАТЫ ЗА 4 НЕДЕЛИ ==================== -->
+    <section id="results" class="blinds-shadow-bg text-ivory py-20 sm:py-28 relative overflow-hidden">
         <div class="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12 relative z-10">
             
-            <div class="reveal-item max-w-3xl mx-auto text-center mb-12 sm:mb-24">
-                <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-stoneWarm block mb-3">
+            <div class="reveal-item max-w-3xl mx-auto text-center mb-16 sm:mb-24">
+                <span class="font-mono text-[11px] uppercase tracking-[0.26em] text-stoneWarm block mb-3">
                     ВИДИМАЯ ТРАНСФОРМАЦИЯ
                 </span>
-                <h2 class="font-serif text-3xl sm:text-5xl md:text-[58px] leading-[1.08] text-ivory font-normal">
+                <h2 class="font-serif text-3xl sm:text-5xl md:text-[58px] leading-[1.06] text-ivory font-normal">
                     Какие результаты можно получить в Клубе за 4 недели регулярных занятий
                 </h2>
             </div>
 
-            <div class="space-y-14 sm:space-y-28">
+            <div class="space-y-20 sm:space-y-28">
                 
-                <!-- ГРУППА 1: Фото кейса 1 (images/case1.jpg) слева + 3 пункта текста справа -->
-                <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+                <!-- ГРУППА 1 -->
+                <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                     <div class="lg:col-span-6">
-                        <div class="bg-ivory text-espresso p-3.5 sm:p-5 pb-6 sm:pb-8 rounded-sm glossy-shadow">
+                        <div class="bg-ivory text-espresso p-3.5 sm:p-5 pb-8 rounded-sm glossy-shadow">
                             <div class="relative overflow-hidden aspect-[4/3] bg-stoneWarm">
                                 <img 
                                     src="images/case1.jpg" 
-                                    alt="Результат участницы — восстановление после родов и закрытие диастаза" 
+                                    onerror="this.onerror=null;this.src='https://placehold.co/800x600/CFC7BD/5A1618?text=Кейс+•+До+и+После';"
+                                    alt="Кейс восстановления после родов и закрытия диастаза" 
                                     class="zoomable-photo w-full h-full object-cover object-center"
                                 >
                             </div>
-                            <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-1">
-                                <span class="font-serif italic text-lg sm:text-xl text-oxblood">Линия живота и послеродовое восстановление</span>
+                            <div class="mt-4 flex items-center justify-between px-1">
+                                <span class="font-serif italic text-xl text-oxblood">Линия живота и послеродовое восстановление</span>
                                 <span class="font-mono text-[10px] uppercase tracking-widest text-espresso/60">ДО / ПОСЛЕ</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="lg:col-span-6">
-                        <div class="bg-oxblood/95 border border-ivory/20 p-6 sm:p-11 rounded-sm">
-                            <ul class="space-y-4 sm:space-y-5">
-                                <li class="flex items-start gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-ivory/15">
-                                    <span class="font-serif italic text-xl sm:text-2xl text-stoneWarm">1.</span>
-                                    <span class="font-serif text-xl sm:text-[26px] leading-snug text-ivory">восстановление после родов</span>
+                        <div class="bg-oxblood/95 border border-ivory/20 p-8 sm:p-11 rounded-sm space-y-6">
+                            <ul class="space-y-5">
+                                <li class="flex items-start gap-4 pb-5 border-b border-ivory/15">
+                                    <span class="font-serif italic text-2xl text-stoneWarm">01.</span>
+                                    <span class="font-serif text-2xl sm:text-[26px] leading-snug text-ivory">восстановление после родов</span>
                                 </li>
-                                <li class="flex items-start gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-ivory/15">
-                                    <span class="font-serif italic text-xl sm:text-2xl text-stoneWarm">2.</span>
-                                    <span class="font-serif text-xl sm:text-[26px] leading-snug text-ivory">ровная осанка без болей в спине</span>
+                                <li class="flex items-start gap-4 pb-5 border-b border-ivory/15">
+                                    <span class="font-serif italic text-2xl text-stoneWarm">02.</span>
+                                    <span class="font-serif text-2xl sm:text-[26px] leading-snug text-ivory">ровная осанка без болей в спине</span>
                                 </li>
-                                <li class="flex items-start gap-3.5 sm:gap-4">
-                                    <span class="font-serif italic text-xl sm:text-2xl text-stoneWarm">3.</span>
-                                    <span class="font-serif text-xl sm:text-[26px] leading-snug text-ivory">закрытие диастаза</span>
+                                <li class="flex items-start gap-4">
+                                    <span class="font-serif italic text-2xl text-stoneWarm">03.</span>
+                                    <span class="font-serif text-2xl sm:text-[26px] leading-snug text-ivory">закрытие диастаза</span>
                                 </li>
                             </ul>
                         </div>
                     </div>
                 </div>
 
-                <!-- ГРУППА 2: 3 пункта текста слева + Фото кейса 2 (images/case2.jpg) справа -->
-                <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+                <!-- ГРУППА 2 -->
+                <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                     <div class="lg:col-span-6 order-2 lg:order-1">
-                        <div class="bg-oxblood/95 border border-ivory/20 p-6 sm:p-11 rounded-sm">
-                            <ul class="space-y-4 sm:space-y-5">
-                                <li class="flex items-start gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-ivory/15">
-                                    <span class="font-serif italic text-xl sm:text-2xl text-stoneWarm">4.</span>
-                                    <span class="font-serif text-xl sm:text-[26px] leading-snug text-ivory">исправление гиперлордоза</span>
+                        <div class="bg-oxblood/95 border border-ivory/20 p-8 sm:p-11 rounded-sm space-y-6">
+                            <ul class="space-y-5">
+                                <li class="flex items-start gap-4 pb-5 border-b border-ivory/15">
+                                    <span class="font-serif italic text-2xl text-stoneWarm">04.</span>
+                                    <span class="font-serif text-2xl sm:text-[26px] leading-snug text-ivory">исправление гиперлордоза</span>
                                 </li>
-                                <li class="flex items-start gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-ivory/15">
-                                    <span class="font-serif italic text-xl sm:text-2xl text-stoneWarm">5.</span>
-                                    <span class="font-serif text-xl sm:text-[26px] leading-snug text-ivory">выравнивание положения таза</span>
+                                <li class="flex items-start gap-4 pb-5 border-b border-ivory/15">
+                                    <span class="font-serif italic text-2xl text-stoneWarm">05.</span>
+                                    <span class="font-serif text-2xl sm:text-[26px] leading-snug text-ivory">выравнивание положения таза</span>
                                 </li>
-                                <li class="flex items-start gap-3.5 sm:gap-4">
-                                    <span class="font-serif italic text-xl sm:text-2xl text-stoneWarm">6.</span>
-                                    <span class="font-serif text-xl sm:text-[26px] leading-snug text-ivory">эстетическая коррекция сколиоза</span>
+                                <li class="flex items-start gap-4">
+                                    <span class="font-serif italic text-2xl text-stoneWarm">06.</span>
+                                    <span class="font-serif text-2xl sm:text-[26px] leading-snug text-ivory">эстетическая коррекция сколиоза</span>
                                 </li>
                             </ul>
                         </div>
                     </div>
 
                     <div class="lg:col-span-6 order-1 lg:order-2">
-                        <div class="bg-ivory text-espresso p-3.5 sm:p-5 pb-6 sm:pb-8 rounded-sm glossy-shadow">
+                        <div class="bg-ivory text-espresso p-3.5 sm:p-5 pb-8 rounded-sm glossy-shadow">
                             <div class="relative overflow-hidden aspect-[4/3] bg-stoneWarm">
                                 <img 
                                     src="images/case2.jpg" 
-                                    alt="Результат участницы — выравнивание таза и осанки" 
+                                    onerror="this.onerror=null;this.src='https://placehold.co/800x600/CFC7BD/5A1618?text=Кейс+•+Осанка';"
+                                    alt="Кейс выравнивания таза и коррекции гиперлордоза" 
                                     class="zoomable-photo w-full h-full object-cover object-center"
                                 >
                             </div>
-                            <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-1">
-                                <span class="font-serif italic text-lg sm:text-xl text-oxblood">Нейтральное положение таза и раскрытие грудного отдела</span>
+                            <div class="mt-4 flex items-center justify-between px-1">
+                                <span class="font-serif italic text-xl text-oxblood">Нейтральное положение таза и раскрытие грудного отдела</span>
                                 <span class="font-mono text-[10px] uppercase tracking-widest text-espresso/60">ДО / ПОСЛЕ</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- ГРУППА 3: Фото кейса 3 (images/case3.jpg) слева + 3 пункта текста справа -->
-                <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+                <!-- ГРУППА 3 -->
+                <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                     <div class="lg:col-span-6">
-                        <div class="bg-ivory text-espresso p-3.5 sm:p-5 pb-6 sm:pb-8 rounded-sm glossy-shadow">
+                        <div class="bg-ivory text-espresso p-3.5 sm:p-5 pb-8 rounded-sm glossy-shadow">
                             <div class="relative overflow-hidden aspect-[4/3] bg-stoneWarm">
                                 <img 
                                     src="images/case3.jpg" 
-                                    alt="Результат участницы — уменьшение отёков и снятие зажимов" 
+                                    onerror="this.onerror=null;this.src='https://placehold.co/800x600/CFC7BD/5A1618?text=Кейс+•+Лимфоток';"
+                                    alt="Кейс снятия отёков и восстановления тазового дна" 
                                     class="zoomable-photo w-full h-full object-cover object-center"
                                 >
                             </div>
-                            <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-1">
-                                <span class="font-serif italic text-lg sm:text-xl text-oxblood">Снятие отёчности, зажимов и комфорт в теле</span>
+                            <div class="mt-4 flex items-center justify-between px-1">
+                                <span class="font-serif italic text-xl text-oxblood">Снятие отёчности, зажимов и комфорт в теле</span>
                                 <span class="font-mono text-[10px] uppercase tracking-widest text-espresso/60">ДО / ПОСЛЕ</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="lg:col-span-6">
-                        <div class="bg-oxblood/95 border border-ivory/20 p-6 sm:p-11 rounded-sm">
-                            <ul class="space-y-4 sm:space-y-5">
-                                <li class="flex items-start gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-ivory/15">
-                                    <span class="font-serif italic text-xl sm:text-2xl text-stoneWarm">7.</span>
-                                    <span class="font-serif text-xl sm:text-[26px] leading-snug text-ivory">снятие зажимов и уменьшение отеков, целлюлита и варикоза</span>
+                        <div class="bg-oxblood/95 border border-ivory/20 p-8 sm:p-11 rounded-sm space-y-6">
+                            <ul class="space-y-5">
+                                <li class="flex items-start gap-4 pb-5 border-b border-ivory/15">
+                                    <span class="font-serif italic text-2xl text-stoneWarm">07.</span>
+                                    <span class="font-serif text-2xl sm:text-[26px] leading-snug text-ivory">снятие зажимов и уменьшение отеков, целлюлита и варикоза</span>
                                 </li>
-                                <li class="flex items-start gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-ivory/15">
-                                    <span class="font-serif italic text-xl sm:text-2xl text-stoneWarm">8.</span>
-                                    <span class="font-serif text-xl sm:text-[26px] leading-snug text-ivory">решение болей в шее при остеохондрозе</span>
+                                <li class="flex items-start gap-4 pb-5 border-b border-ivory/15">
+                                    <span class="font-serif italic text-2xl text-stoneWarm">08.</span>
+                                    <span class="font-serif text-2xl sm:text-[26px] leading-snug text-ivory">решение болей в шее при остеохондрозе</span>
                                 </li>
-                                <li class="flex items-start gap-3.5 sm:gap-4">
-                                    <span class="font-serif italic text-xl sm:text-2xl text-stoneWarm">9.</span>
-                                    <span class="font-serif text-xl sm:text-[26px] leading-snug text-ivory">решение “неловких” вопросов: подтекание, опущение, забор воздуха</span>
+                                <li class="flex items-start gap-4">
+                                    <span class="font-serif italic text-2xl text-stoneWarm">09.</span>
+                                    <span class="font-serif text-2xl sm:text-[26px] leading-snug text-ivory">решение “неловких” вопросов: подтекание, опущение, забор воздуха</span>
                                 </li>
                             </ul>
                         </div>
                     </div>
                 </div>
 
-                <!-- ГРУППА 4: 3 пункта текста слева + Фото кейса 4 (images/case4.jpg) справа -->
-                <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+                <!-- ГРУППА 4 -->
+                <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                     <div class="lg:col-span-6 order-2 lg:order-1">
-                        <div class="bg-oxblood/95 border border-ivory/20 p-6 sm:p-11 rounded-sm">
-                            <ul class="space-y-4 sm:space-y-5">
-                                <li class="flex items-start gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-ivory/15">
-                                    <span class="font-serif italic text-xl sm:text-2xl text-stoneWarm">10.</span>
-                                    <span class="font-serif text-xl sm:text-[26px] leading-snug text-ivory">профилактика и уменьшение эндометриоза, раннего климакса, новообразований</span>
+                        <div class="bg-oxblood/95 border border-ivory/20 p-8 sm:p-11 rounded-sm space-y-6">
+                            <ul class="space-y-5">
+                                <li class="flex items-start gap-4 pb-5 border-b border-ivory/15">
+                                    <span class="font-serif italic text-2xl text-stoneWarm">10.</span>
+                                    <span class="font-serif text-2xl sm:text-[26px] leading-snug text-ivory">профилактика и уменьшение эндометриоза, раннего климакса, новообразований</span>
                                 </li>
-                                <li class="flex items-start gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-ivory/15">
-                                    <span class="font-serif italic text-xl sm:text-2xl text-stoneWarm">11.</span>
-                                    <span class="font-serif text-xl sm:text-[26px] leading-snug text-ivory">подготовка к беременности: легкое зачатие, вынашивание и последующее восстановление</span>
+                                <li class="flex items-start gap-4 pb-5 border-b border-ivory/15">
+                                    <span class="font-serif italic text-2xl text-stoneWarm">11.</span>
+                                    <span class="font-serif text-2xl sm:text-[26px] leading-snug text-ivory">подготовка к беременности: легкое зачатие, вынашивание и последующее восстановление</span>
                                 </li>
-                                <li class="flex items-start gap-3.5 sm:gap-4">
-                                    <span class="font-serif italic text-xl sm:text-2xl text-stoneWarm">12.</span>
-                                    <span class="font-serif text-xl sm:text-[26px] leading-snug text-ivory">повышение либидо и качества интимной жизни</span>
+                                <li class="flex items-start gap-4">
+                                    <span class="font-serif italic text-2xl text-stoneWarm">12.</span>
+                                    <span class="font-serif text-2xl sm:text-[26px] leading-snug text-ivory">повышение либидо и качества интимной жизни</span>
                                 </li>
                             </ul>
                         </div>
                     </div>
 
                     <div class="lg:col-span-6 order-1 lg:order-2">
-                        <div class="bg-ivory text-espresso p-3.5 sm:p-5 pb-6 sm:pb-8 rounded-sm glossy-shadow">
+                        <div class="bg-ivory text-espresso p-3.5 sm:p-5 pb-8 rounded-sm glossy-shadow">
                             <div class="relative overflow-hidden aspect-[4/3] bg-stoneWarm">
                                 <img 
                                     src="images/case4.jpg" 
-                                    alt="Результат участницы — ось тела и женское здоровье" 
+                                    onerror="this.onerror=null;this.src='https://placehold.co/800x600/CFC7BD/5A1618?text=Кейс+•+Женское+здоровье';"
+                                    alt="Кейс женского здоровья и подготовки к беременности" 
                                     class="zoomable-photo w-full h-full object-cover object-center"
                                 >
                             </div>
-                            <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-1">
-                                <span class="font-serif italic text-lg sm:text-xl text-oxblood">Кровоснабжение малого таза и женская энергия</span>
+                            <div class="mt-4 flex items-center justify-between px-1">
+                                <span class="font-serif italic text-xl text-oxblood">Кровоснабжение малого таза и женская энергия</span>
                                 <span class="font-mono text-[10px] uppercase tracking-widest text-espresso/60">ДО / ПОСЛЕ</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-            </div>
+                <!-- ОТЗЫВЫ УЧАСТНИЦ (5 СКРИНШОТОВ, ВЫРОВНЕННЫХ ПО ЦЕНТРУ) -->
+                <div class="reveal-item pt-8 sm:pt-12 border-t border-ivory/15">
+                    <div class="max-w-3xl mx-auto text-center mb-10 sm:mb-14">
+                        <span class="font-mono text-[11px] uppercase tracking-[0.26em] text-stoneWarm block mb-2">
+                            ЖИВЫЕ ИСТОРИИ ИЗ ЧАТА КЛУБА
+                        </span>
+                        <h3 class="font-serif text-3xl sm:text-5xl text-ivory font-normal">
+                            Отзывы участниц
+                        </h3>
+                    </div>
 
-            <!-- Галерея 5 отзывов участниц (images/review1.jpg ... images/review5.jpg) -->
-            <div id="reviews" class="mt-20 sm:mt-28 pt-14 sm:pt-20 border-t border-ivory/20">
-                <div class="reveal-item text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-                    <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-stoneWarm block mb-2">
-                        ЖИВЫЕ ОТКЛИКИ УЧАСТНИЦ
-                    </span>
-                    <h3 class="font-serif text-3xl sm:text-5xl text-ivory font-normal">
-                        Истории и отзывы из чата Клуба
-                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-center justify-items-center">
+                        <div class="w-full max-w-[380px] bg-ivory p-3 sm:p-4 rounded-sm glossy-shadow flex items-center justify-center">
+                            <div class="w-full bg-stoneWarm/50 rounded-sm flex items-center justify-center p-2">
+                                <img 
+                                    src="images/review1.jpg" 
+                                    onerror="this.onerror=null;this.src='https://placehold.co/500x650/F5F0E6/5A1618?text=Отзыв+1';"
+                                    alt="Отзыв участницы Клуба 1" 
+                                    class="zoomable-photo w-full h-auto max-h-[440px] object-contain object-center mx-auto block rounded-sm"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="w-full max-w-[380px] bg-ivory p-3 sm:p-4 rounded-sm glossy-shadow flex items-center justify-center">
+                            <div class="w-full bg-stoneWarm/50 rounded-sm flex items-center justify-center p-2">
+                                <img 
+                                    src="images/review2.jpg" 
+                                    onerror="this.onerror=null;this.src='https://placehold.co/500x650/F5F0E6/5A1618?text=Отзыв+2';"
+                                    alt="Отзыв участницы Клуба 2" 
+                                    class="zoomable-photo w-full h-auto max-h-[440px] object-contain object-center mx-auto block rounded-sm"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="w-full max-w-[380px] bg-ivory p-3 sm:p-4 rounded-sm glossy-shadow flex items-center justify-center">
+                            <div class="w-full bg-stoneWarm/50 rounded-sm flex items-center justify-center p-2">
+                                <img 
+                                    src="images/review3.jpg" 
+                                    onerror="this.onerror=null;this.src='https://placehold.co/500x650/F5F0E6/5A1618?text=Отзыв+3';"
+                                    alt="Отзыв участницы Клуба 3" 
+                                    class="zoomable-photo w-full h-auto max-h-[440px] object-contain object-center mx-auto block rounded-sm"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="w-full max-w-[380px] bg-ivory p-3 sm:p-4 rounded-sm glossy-shadow flex items-center justify-center">
+                            <div class="w-full bg-stoneWarm/50 rounded-sm flex items-center justify-center p-2">
+                                <img 
+                                    src="images/review4.jpg" 
+                                    onerror="this.onerror=null;this.src='https://placehold.co/500x650/F5F0E6/5A1618?text=Отзыв+4';"
+                                    alt="Отзыв участницы Клуба 4" 
+                                    class="zoomable-photo w-full h-auto max-h-[440px] object-contain object-center mx-auto block rounded-sm"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="w-full max-w-[380px] bg-ivory p-3 sm:p-4 rounded-sm glossy-shadow flex items-center justify-center">
+                            <div class="w-full bg-stoneWarm/50 rounded-sm flex items-center justify-center p-2">
+                                <img 
+                                    src="images/review5.jpg" 
+                                    onerror="this.onerror=null;this.src='https://placehold.co/500x650/F5F0E6/5A1618?text=Отзыв+5';"
+                                    alt="Отзыв участницы Клуба 5" 
+                                    class="zoomable-photo w-full h-auto max-h-[440px] object-contain object-center mx-auto block rounded-sm"
+                                >
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="reveal-item grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-                    <!-- Отзыв 1 -->
-                    <div class="bg-ivory p-2.5 sm:p-3 rounded-sm glossy-shadow">
-                        <div class="relative overflow-hidden aspect-[4/5] bg-stoneWarm rounded-sm">
-                            <img src="images/review1.jpg" alt="Отзыв участницы Клуба 1" class="zoomable-photo w-full h-full object-cover object-top">
-                        </div>
-                    </div>
-
-                    <!-- Отзыв 2 -->
-                    <div class="bg-ivory p-2.5 sm:p-3 rounded-sm glossy-shadow">
-                        <div class="relative overflow-hidden aspect-[4/5] bg-stoneWarm rounded-sm">
-                            <img src="images/review2.jpg" alt="Отзыв участницы Клуба 2" class="zoomable-photo w-full h-full object-cover object-top">
-                        </div>
-                    </div>
-
-                    <!-- Отзыв 3 -->
-                    <div class="bg-ivory p-2.5 sm:p-3 rounded-sm glossy-shadow">
-                        <div class="relative overflow-hidden aspect-[4/5] bg-stoneWarm rounded-sm">
-                            <img src="images/review3.jpg" alt="Отзыв участницы Клуба 3" class="zoomable-photo w-full h-full object-cover object-top">
-                        </div>
-                    </div>
-
-                    <!-- Отзыв 4 -->
-                    <div class="bg-ivory p-2.5 sm:p-3 rounded-sm glossy-shadow">
-                        <div class="relative overflow-hidden aspect-[4/5] bg-stoneWarm rounded-sm">
-                            <img src="images/review4.jpg" alt="Отзыв участницы Клуба 4" class="zoomable-photo w-full h-full object-cover object-top">
-                        </div>
-                    </div>
-
-                    <!-- Отзыв 5 -->
-                    <div class="bg-ivory p-2.5 sm:p-3 rounded-sm glossy-shadow">
-                        <div class="relative overflow-hidden aspect-[4/5] bg-stoneWarm rounded-sm">
-                            <img src="images/review5.jpg" alt="Отзыв участницы Клуба 5" class="zoomable-photo w-full h-full object-cover object-top">
-                        </div>
-                    </div>
-                </div>
             </div>
-
         </div>
     </section>
 
     <!-- ==================== 4. ГОТОВАЯ ПРОГРАММА КОРРЕКЦИОННЫХ ТРЕНИРОВОК ==================== -->
-    <section id="program" class="bg-oxblood text-ivory py-16 sm:py-28 border-t border-ivory/15">
+    <section id="program" class="bg-oxblood text-ivory py-20 sm:py-28 border-t border-ivory/15">
         <div class="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12">
             
-            <div class="reveal-item text-center max-w-3xl mx-auto mb-12 sm:mb-20">
-                <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-stoneWarm block mb-3">
-                    СТРУКТУРА АБОНЕМЕНТА
+            <div class="reveal-item text-center max-w-3xl mx-auto mb-14 sm:mb-20">
+                <span class="font-mono text-[11px] uppercase tracking-[0.26em] text-stoneWarm block mb-3">
+                    СТРУКТУРА АБОНЕМЕНТА • СТАРТ КЛУБА — 11&nbsp;ЯНВАРЯ
                 </span>
-                <h2 class="font-serif text-3xl sm:text-5xl md:text-[58px] leading-[1.08] text-ivory font-normal">
+                <h2 class="font-serif text-3xl sm:text-5xl md:text-[58px] leading-[1.06] text-ivory font-normal">
                     Готовая программа коррекционных тренировок
                 </h2>
             </div>
 
             <!-- 6 карточек-модулей -->
-            <div class="reveal-item grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 
-                <div class="bg-ivory text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px] transition-transform duration-500 hover:-translate-y-1">
+                <div class="reveal-item bg-ivory text-espresso p-8 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[215px]">
                     <div class="flex items-center justify-between border-b border-espresso/15 pb-3">
-                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">1 / БАЗА КЛУБА</span>
+                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">01 / БАЗА КЛУБА</span>
                         <span class="font-script text-xl text-oxblood">20 минут</span>
                     </div>
-                    <p class="font-serif text-2xl sm:text-[27px] leading-snug text-espresso mt-5">
+                    <p class="font-serif text-2xl sm:text-[27px] leading-snug text-espresso mt-6">
                         12 основных комплексов по 20 минут (3 раза в неделю)
                     </p>
                 </div>
 
-                <div class="bg-stoneWarm text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px] transition-transform duration-500 hover:-translate-y-1">
+                <div class="reveal-item bg-stoneWarm text-espresso p-8 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[215px]">
                     <div class="flex items-center justify-between border-b border-espresso/15 pb-3">
-                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">2 / ДЫХАНИЕ И ОСЬ</span>
+                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">02 / ДЫХАНИЕ И ОСЬ</span>
                         <span class="font-script text-xl text-oxblood">коррекция</span>
                     </div>
-                    <p class="font-serif text-2xl sm:text-[27px] leading-snug text-espresso mt-5">
+                    <p class="font-serif text-2xl sm:text-[27px] leading-snug text-espresso mt-6">
                         3 занятия для активации диафрагмы и эстетической коррекции сколиоза
                     </p>
                 </div>
 
-                <div class="bg-ivory text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px] transition-transform duration-500 hover:-translate-y-1">
+                <div class="reveal-item bg-ivory text-espresso p-8 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[215px]">
                     <div class="flex items-center justify-between border-b border-espresso/15 pb-3">
-                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">3 / БОНУС</span>
+                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">03 / БОНУС</span>
                         <span class="font-script text-xl text-oxblood">подарок</span>
                     </div>
-                    <p class="font-serif text-2xl sm:text-[27px] leading-snug text-espresso mt-5">
+                    <p class="font-serif text-2xl sm:text-[27px] leading-snug text-espresso mt-6">
                         Бонусная тренировка от остеохондроза
                     </p>
                 </div>
 
-                <div class="bg-stoneWarm text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px] transition-transform duration-500 hover:-translate-y-1">
+                <div class="reveal-item bg-stoneWarm text-espresso p-8 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[215px]">
                     <div class="flex items-center justify-between border-b border-espresso/15 pb-3">
-                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">4 / ЧАТ КЛУБА</span>
+                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">04 / ЧАТ КЛУБА</span>
                         <span class="font-script text-xl text-oxblood">поддержка</span>
                     </div>
-                    <p class="font-serif text-2xl sm:text-[27px] leading-snug text-espresso mt-5">
+                    <p class="font-serif text-2xl sm:text-[27px] leading-snug text-espresso mt-6">
                         Обратная связь лично от меня в Чате участниц
                     </p>
                 </div>
 
-                <div class="bg-ivory text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px] transition-transform duration-500 hover:-translate-y-1">
+                <div class="reveal-item bg-ivory text-espresso p-8 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[215px]">
                     <div class="flex items-center justify-between border-b border-espresso/15 pb-3">
-                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">5 / ДИАГНОСТИКА</span>
+                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">05 / ДИАГНОСТИКА</span>
                         <span class="font-script text-xl text-oxblood">лично вам</span>
                     </div>
-                    <p class="font-serif text-2xl sm:text-[27px] leading-snug text-espresso mt-5">
+                    <p class="font-serif text-2xl sm:text-[27px] leading-snug text-espresso mt-6">
                         Индивидуальная диагностика осанки и персональные рекомендации по коррекции
                     </p>
                 </div>
 
-                <div class="bg-stoneWarm text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px] transition-transform duration-500 hover:-translate-y-1">
+                <div class="reveal-item bg-stoneWarm text-espresso p-8 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[215px]">
                     <div class="flex items-center justify-between border-b border-espresso/15 pb-3">
-                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">6 / АБОНЕМЕНТ</span>
+                        <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">06 / АБОНЕМЕНТ</span>
                         <span class="font-script text-xl text-oxblood">в своём темпе</span>
                     </div>
-                    <p class="font-serif text-2xl sm:text-[27px] leading-snug text-espresso mt-5">
+                    <p class="font-serif text-2xl sm:text-[27px] leading-snug text-espresso mt-6">
                         Доступ 1 месяц
                     </p>
                 </div>
 
             </div>
 
-            <!-- Премиальный блок оффера с ценой 4990 Р 7990 Р и двумя кнопками -->
+            <!-- Премиальный блок оффера -->
             <div class="reveal-item mt-12 sm:mt-16 bg-ivory text-espresso p-8 sm:p-12 rounded-sm glossy-shadow border border-espresso/15">
                 <div class="flex flex-col lg:flex-row items-center justify-between gap-8">
                     <div class="text-center lg:text-left shrink-0">
@@ -919,17 +892,20 @@
                             </span>
                             <span class="text-oxblood/40">•</span>
                             <span class="bg-oxblood text-ivory font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] px-3 py-0.5 rounded-full">
-                                СТАРТ КЛУБА 11 ЯНВАРЯ
+                                СТАРТ КЛУБА — 11&nbsp;ЯНВАРЯ
                             </span>
                         </div>
                         <div class="mt-1 flex items-baseline justify-center lg:justify-start gap-4 shrink-0 whitespace-nowrap">
-                            <span class="font-serif text-5xl sm:text-6xl font-semibold text-oxblood whitespace-nowrap">4990&nbsp;Р</span>
+                            <span class="font-serif text-5xl sm:text-6xl font-semibold text-oxblood whitespace-nowrap">4490&nbsp;Р</span>
                             <span class="font-serif text-2xl sm:text-3xl text-espresso/45 line-through whitespace-nowrap">7990&nbsp;Р</span>
                         </div>
+                        <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-espresso/75 mt-2">
+                            Цена действует до 31 декабря
+                        </p>
                     </div>
 
                     <div class="flex flex-col sm:flex-row items-center gap-4 w-full lg:w-auto">
-                        <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-oxblood rounded-full px-10 py-4 text-xs font-medium uppercase tracking-[0.2em] w-full sm:w-auto text-center cursor-pointer inline-flex items-center justify-center whitespace-nowrap">
+                        <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-oxblood shimmer-btn rounded-full px-10 py-4 text-xs font-medium uppercase tracking-[0.2em] w-full sm:w-auto text-center cursor-pointer inline-flex items-center justify-center">
                             ПРИСОЕДИНИТЬСЯ
                         </a>
                         <a href="https://t.me/christinanefedova_info" target="_blank" rel="noopener noreferrer" class="pill-outline-dark rounded-full px-8 py-4 text-xs font-medium uppercase tracking-[0.16em] w-full sm:w-auto text-center">
@@ -943,88 +919,88 @@
     </section>
 
     <!-- ==================== 5. КАКИЕ БУДУТ ТРЕНИРОВКИ ==================== -->
-    <section id="workouts" class="bg-ivory text-espresso py-16 sm:py-28 border-b border-espresso/15">
+    <section id="workouts" class="bg-ivory text-espresso py-20 sm:py-28 border-b border-espresso/15">
         <div class="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12">
             
-            <div class="reveal-item text-center max-w-3xl mx-auto mb-12 sm:mb-14">
-                <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-oxblood block mb-3">
+            <div class="reveal-item text-center max-w-3xl mx-auto mb-14">
+                <span class="font-mono text-[11px] uppercase tracking-[0.26em] text-oxblood block mb-3">
                     СИСТЕМА ЗАНЯТИЙ
                 </span>
-                <h2 class="font-serif text-3xl sm:text-5xl md:text-[58px] leading-[1.08] text-espresso font-normal">
+                <h2 class="font-serif text-4xl sm:text-5xl md:text-[58px] leading-[1.06] text-espresso font-normal">
                     Какие будут тренировки
                 </h2>
             </div>
 
             <!-- 3 крупные винно-бордовые плашки -->
-            <div class="reveal-item grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-                <div class="bg-oxblood text-ivory p-6 sm:p-8 rounded-sm transition-transform duration-500 hover:-translate-y-1">
-                    <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-stoneWarm block mb-2.5">НАПРАВЛЕНИЕ</span>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="reveal-item bg-oxblood text-ivory p-7 sm:p-8 rounded-sm">
+                    <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-stoneWarm block mb-3">НАПРАВЛЕНИЕ</span>
                     <p class="font-serif text-2xl sm:text-[28px] leading-snug">
                         Комплексы для осанки и тазового дна
                     </p>
                 </div>
-                <div class="bg-oxblood text-ivory p-6 sm:p-8 rounded-sm transition-transform duration-500 hover:-translate-y-1">
-                    <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-stoneWarm block mb-2.5">РЕГУЛЯРНОСТЬ</span>
+                <div class="reveal-item bg-oxblood text-ivory p-7 sm:p-8 rounded-sm">
+                    <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-stoneWarm block mb-3">РЕГУЛЯРНОСТЬ</span>
                     <p class="font-serif text-2xl sm:text-[28px] leading-snug">
                         3 раза в неделю по 20 минут
                     </p>
                 </div>
-                <div class="bg-oxblood text-ivory p-6 sm:p-8 rounded-sm transition-transform duration-500 hover:-translate-y-1">
-                    <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-stoneWarm block mb-2.5">ГРАФИК</span>
+                <div class="reveal-item bg-oxblood text-ivory p-7 sm:p-8 rounded-sm">
+                    <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-stoneWarm block mb-3">ГРАФИК</span>
                     <p class="font-serif text-2xl sm:text-[28px] leading-snug">
                         Можно выполнять в любое время
                     </p>
                 </div>
             </div>
 
-            <!-- Широкая редакционная плашка -->
-            <div class="reveal-item mt-5 sm:mt-6 bg-stoneWarm/70 border border-oxblood/25 p-7 sm:p-11 rounded-sm text-center">
-                <p class="font-serif italic text-xl sm:text-4xl text-oxblood leading-snug max-w-4xl mx-auto">
+            <!-- Широкая редакционная плашка-цитата -->
+            <div class="reveal-item mt-6 bg-stoneWarm/70 border border-oxblood/25 p-8 sm:p-11 rounded-sm text-center">
+                <p class="font-serif italic text-2xl sm:text-4xl text-oxblood leading-snug max-w-4xl mx-auto">
                     «Тренировки — это эффективная комбинация дыхательных, мягких упражнений и нейрофитнеса»
                 </p>
             </div>
 
             <!-- 9 пунктов: Техника направлена на -->
-            <div class="reveal-item mt-14 sm:mt-20">
-                <h3 class="font-serif text-3xl sm:text-4xl text-espresso mb-7 sm:mb-8">
+            <div class="mt-16 sm:mt-20">
+                <h3 class="reveal-item font-serif text-3xl sm:text-4xl text-espresso mb-8">
                     Техника направлена на:
                 </h3>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
-                        <span class="font-serif italic text-2xl text-oxblood">1</span>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div class="reveal-item bg-white/75 border border-espresso/15 p-6 rounded-sm flex items-start gap-4">
+                        <span class="font-serif italic text-2xl text-oxblood">01</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">выравнивание положения таза</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
-                        <span class="font-serif italic text-2xl text-oxblood">2</span>
+                    <div class="reveal-item bg-white/75 border border-espresso/15 p-6 rounded-sm flex items-start gap-4">
+                        <span class="font-serif italic text-2xl text-oxblood">02</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">восстановление диафрагмального дыхания</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
-                        <span class="font-serif italic text-2xl text-oxblood">3</span>
+                    <div class="reveal-item bg-white/75 border border-espresso/15 p-6 rounded-sm flex items-start gap-4">
+                        <span class="font-serif italic text-2xl text-oxblood">03</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">снятие гипертонуса тазового дна</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
-                        <span class="font-serif italic text-2xl text-oxblood">4</span>
+                    <div class="reveal-item bg-white/75 border border-espresso/15 p-6 rounded-sm flex items-start gap-4">
+                        <span class="font-serif italic text-2xl text-oxblood">04</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">раскрытие грудного отдела</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
-                        <span class="font-serif italic text-2xl text-oxblood">5</span>
+                    <div class="reveal-item bg-white/75 border border-espresso/15 p-6 rounded-sm flex items-start gap-4">
+                        <span class="font-serif italic text-2xl text-oxblood">05</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">запуск лимфатической системы и уменьшение отечности и целлюлита</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
-                        <span class="font-serif italic text-2xl text-oxblood">6</span>
+                    <div class="reveal-item bg-white/75 border border-espresso/15 p-6 rounded-sm flex items-start gap-4">
+                        <span class="font-serif italic text-2xl text-oxblood">06</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">эстетическую коррекцию сколиоза</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
-                        <span class="font-serif italic text-2xl text-oxblood">7</span>
+                    <div class="reveal-item bg-white/75 border border-espresso/15 p-6 rounded-sm flex items-start gap-4">
+                        <span class="font-serif italic text-2xl text-oxblood">07</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">снятие болей в шее при остеохондрозе</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
-                        <span class="font-serif italic text-2xl text-oxblood">8</span>
+                    <div class="reveal-item bg-white/75 border border-espresso/15 p-6 rounded-sm flex items-start gap-4">
+                        <span class="font-serif italic text-2xl text-oxblood">08</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">обучение нервной системы поддерживать осанку без усилий</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
-                        <span class="font-serif italic text-2xl text-oxblood">9</span>
+                    <div class="reveal-item bg-white/75 border border-espresso/15 p-6 rounded-sm flex items-start gap-4">
+                        <span class="font-serif italic text-2xl text-oxblood">09</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">снятие внутрибрюшного давления и формирование плоского живота</p>
                     </div>
                 </div>
@@ -1032,13 +1008,18 @@
 
             <!-- Полоса CTA -->
             <div class="reveal-item mt-14 pt-10 border-t border-espresso/15 flex flex-col lg:flex-row items-center justify-between gap-6">
-                <div class="flex items-baseline gap-4 shrink-0 whitespace-nowrap">
-                    <span class="font-serif text-4xl sm:text-5xl font-semibold text-oxblood whitespace-nowrap">4990&nbsp;Р</span>
-                    <span class="font-serif text-2xl text-espresso/45 line-through whitespace-nowrap">7990&nbsp;Р</span>
+                <div class="text-center lg:text-left shrink-0">
+                    <div class="flex items-baseline justify-center lg:justify-start gap-4 shrink-0 whitespace-nowrap">
+                        <span class="font-serif text-4xl sm:text-5xl font-semibold text-oxblood whitespace-nowrap">4490&nbsp;Р</span>
+                        <span class="font-serif text-2xl text-espresso/45 line-through whitespace-nowrap">7990&nbsp;Р</span>
+                    </div>
+                    <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-espresso/75 mt-1.5">
+                        Цена действует до 31 декабря
+                    </p>
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-center gap-4 w-full lg:w-auto">
-                    <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-oxblood rounded-full px-10 py-4 text-xs font-medium uppercase tracking-[0.2em] w-full sm:w-auto text-center cursor-pointer inline-flex items-center justify-center whitespace-nowrap">
+                    <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-oxblood shimmer-btn rounded-full px-10 py-4 text-xs font-medium uppercase tracking-[0.2em] w-full sm:w-auto text-center cursor-pointer inline-flex items-center justify-center">
                         ПРИСОЕДИНИТЬСЯ
                     </a>
                     <a href="https://t.me/christinanefedova_info" target="_blank" rel="noopener noreferrer" class="pill-outline-dark rounded-full px-8 py-4 text-xs font-medium uppercase tracking-[0.16em] w-full sm:w-auto text-center">
@@ -1051,58 +1032,58 @@
     </section>
 
     <!-- ==================== 6. КАК ПРОХОДЯТ ЗАНЯТИЯ ==================== -->
-    <section id="format" class="bg-oxbloodDeep text-ivory py-16 sm:py-28">
+    <section id="format" class="bg-oxbloodDeep text-ivory py-20 sm:py-28">
         <div class="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12">
             
-            <div class="reveal-item text-center max-w-3xl mx-auto mb-12 sm:mb-18">
-                <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-stoneWarm block mb-3">
+            <div class="reveal-item text-center max-w-3xl mx-auto mb-14 sm:mb-18">
+                <span class="font-mono text-[11px] uppercase tracking-[0.26em] text-stoneWarm block mb-3">
                     ФОРМАТ И ЗАБОТА О КАЖДОЙ УЧАСТНИЦЕ
                 </span>
-                <h2 class="font-serif text-3xl sm:text-5xl md:text-[58px] leading-[1.08] text-ivory font-normal">
+                <h2 class="font-serif text-4xl sm:text-5xl md:text-[58px] leading-[1.06] text-ivory font-normal">
                     Как проходят занятия
                 </h2>
             </div>
 
             <!-- 6 редакционных карточек -->
-            <div class="reveal-item grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 
-                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4 transition-transform duration-500 hover:-translate-y-1">
-                    <span class="font-serif italic text-3xl text-stoneWarm block">1</span>
+                <div class="reveal-item bg-oxblood border border-ivory/20 p-7 sm:p-8 rounded-sm space-y-4">
+                    <span class="font-serif italic text-3xl text-stoneWarm block">01</span>
                     <p class="text-base sm:text-lg text-ivory leading-relaxed">
                         Видео с тренировками загружены в закрытую группу Телеграм и VK.ru: сможете смотреть там, где удобнее
                     </p>
                 </div>
 
-                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4 transition-transform duration-500 hover:-translate-y-1">
-                    <span class="font-serif italic text-3xl text-stoneWarm block">2</span>
+                <div class="reveal-item bg-oxblood border border-ivory/20 p-7 sm:p-8 rounded-sm space-y-4">
+                    <span class="font-serif italic text-3xl text-stoneWarm block">02</span>
                     <p class="text-base sm:text-lg text-ivory leading-relaxed">
                         Комплексы выходят 3 раза в неделю утром, заниматься сможете в удобное время
                     </p>
                 </div>
 
-                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4 transition-transform duration-500 hover:-translate-y-1">
-                    <span class="font-serif italic text-3xl text-stoneWarm block">3</span>
+                <div class="reveal-item bg-oxblood border border-ivory/20 p-7 sm:p-8 rounded-sm space-y-4">
+                    <span class="font-serif italic text-3xl text-stoneWarm block">03</span>
                     <p class="text-base sm:text-lg text-ivory leading-relaxed">
                         Для участниц предусмотрен общий Чат, где каждая может получить обратную связь лично от меня по технике упражнений
                     </p>
                 </div>
 
-                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4 transition-transform duration-500 hover:-translate-y-1">
-                    <span class="font-serif italic text-3xl text-stoneWarm block">4</span>
+                <div class="reveal-item bg-oxblood border border-ivory/20 p-7 sm:p-8 rounded-sm space-y-4">
+                    <span class="font-serif italic text-3xl text-stoneWarm block">04</span>
                     <p class="text-base sm:text-lg text-ivory leading-relaxed">
                         Перед началом занятий Вы получаете персональную диагностику осанки с рекомендациями, на что обратить внимание во время тренировок именно Вам
                     </p>
                 </div>
 
-                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4 transition-transform duration-500 hover:-translate-y-1">
-                    <span class="font-serif italic text-3xl text-stoneWarm block">5</span>
+                <div class="reveal-item bg-oxblood border border-ivory/20 p-7 sm:p-8 rounded-sm space-y-4">
+                    <span class="font-serif italic text-3xl text-stoneWarm block">05</span>
                     <p class="text-base sm:text-lg text-ivory leading-relaxed">
                         Доступ к тренировкам - 1 месяц с момента оплаты
                     </p>
                 </div>
 
-                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4 transition-transform duration-500 hover:-translate-y-1">
-                    <span class="font-serif italic text-3xl text-stoneWarm block">6</span>
+                <div class="reveal-item bg-oxblood border border-ivory/20 p-7 sm:p-8 rounded-sm space-y-4">
+                    <span class="font-serif italic text-3xl text-stoneWarm block">06</span>
                     <p class="text-base sm:text-lg text-ivory leading-relaxed">
                         Сразу после оплаты на указанный email придет письмо с доступом в Закрытую группу
                     </p>
@@ -1110,83 +1091,111 @@
 
             </div>
 
-            <!-- Премиум-плашка про скидку 30% при продлении подписки -->
-            <div class="reveal-item mt-8 sm:mt-10 bg-ivory text-espresso p-6 sm:p-9 rounded-sm glossy-shadow flex flex-col sm:flex-row items-center justify-between gap-4">
+            <!-- Премиум-плашка про скидку 30% -->
+            <div class="reveal-item mt-10 bg-ivory text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div class="flex items-center gap-4 text-center sm:text-left">
                     <span class="hidden sm:flex items-center justify-center w-11 h-11 rounded-full bg-oxblood text-ivory font-serif italic text-xl shrink-0">
                         30%
                     </span>
-                    <p class="font-serif text-xl sm:text-3xl text-oxblood leading-snug">
+                    <p class="font-serif text-2xl sm:text-3xl text-oxblood leading-snug">
                         При продлении подписки в Клубе скидка 30% на следующие месяцы.
                     </p>
                 </div>
                 <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-espresso/60 whitespace-nowrap">
-                    БОНУС УЧАСТНИЦАМ КЛУБА
+                    ПРИВИЛЕГИЯ УЧАСТНИЦ
                 </span>
             </div>
 
         </div>
     </section>
 
-    <!-- ==================== 7. КАКОЕ ОБОРУДОВАНИЕ ПОНАДОБИТСЯ (images/equip1.jpg ... equip4.jpg) ==================== -->
-    <section class="bg-stoneWarm paper-grain text-espresso py-16 sm:py-28 border-b border-espresso/15">
+    <!-- ==================== 7. КАКОЕ ОБОРУДОВАНИЕ ПОНАДОБИТСЯ (НАЗВАНИЕ — ФОТО) ==================== -->
+    <section class="bg-stoneWarm paper-grain text-espresso py-20 sm:py-28 border-b border-espresso/15">
         <div class="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12">
             
-            <div class="reveal-item text-center max-w-2xl mx-auto mb-10 sm:mb-16">
-                <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-oxblood block">ПОДГОТОВКА К СТАРТУ</span>
-                <h2 class="font-serif text-3xl sm:text-5xl leading-[1.08] text-espresso mt-2 font-normal">
+            <div class="reveal-item text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+                <span class="font-mono text-[11px] uppercase tracking-[0.24em] text-oxblood block">ПОДГОТОВКА К СТАРТУ</span>
+                <h2 class="font-serif text-4xl sm:text-5xl md:text-[56px] leading-[1.06] text-espresso mt-2 font-normal">
                     Какое оборудование понадобится
                 </h2>
             </div>
 
-            <!-- Сбалансированная журнальная сетка -->
-            <div class="reveal-item grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+            <!-- 4 позиции по схеме «Название — фото» -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                 
-                <!-- 1. Коврик -->
-                <div class="bg-ivory border border-espresso/15 p-3 sm:p-4 rounded-sm glossy-shadow flex flex-col justify-between group">
-                    <div class="pb-2.5 sm:pb-3.5 border-b border-espresso/10 mb-2.5 sm:mb-3.5 min-h-[44px] sm:min-h-[56px] flex items-center justify-center text-center">
-                        <span class="font-serif text-lg min-[400px]:text-xl sm:text-2xl text-espresso leading-tight">
+                <!-- Позиция 1: Коврик — фото -->
+                <div class="reveal-item bg-ivory border border-espresso/15 rounded-sm glossy-shadow overflow-hidden flex flex-col sm:flex-row items-stretch">
+                    <div class="sm:w-1/2 p-6 sm:p-7 flex flex-col justify-between gap-3">
+                        <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-oxblood/75">01 / ИНВЕНТАРЬ</span>
+                        <h3 class="font-serif text-2xl sm:text-[28px] leading-tight text-espresso font-normal">
                             Коврик
-                        </span>
+                        </h3>
+                        <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-espresso/55">Базовый инвентарь</span>
                     </div>
-                    <div class="relative overflow-hidden aspect-square w-full bg-white rounded-sm border border-espresso/10">
-                        <img src="images/equip1.jpg" alt="Коврик для фитнеса" class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105">
+                    <div class="sm:w-1/2 aspect-[4/3] sm:aspect-auto sm:min-h-[190px] bg-stoneLight overflow-hidden shrink-0">
+                        <img 
+                            src="images/equip1.jpg" 
+                            onerror="this.onerror=null;this.src='https://placehold.co/600x450/CFC7BD/5A1618?text=Коврик';"
+                            alt="Коврик для тренировок" 
+                            class="zoomable-photo w-full h-full object-cover object-center"
+                        >
                     </div>
                 </div>
 
-                <!-- 2. Мяч для пилатеса 25 см -->
-                <div class="bg-ivory border border-espresso/15 p-3 sm:p-4 rounded-sm glossy-shadow flex flex-col justify-between group">
-                    <div class="pb-2.5 sm:pb-3.5 border-b border-espresso/10 mb-2.5 sm:mb-3.5 min-h-[44px] sm:min-h-[56px] flex items-center justify-center text-center">
-                        <span class="font-serif text-lg min-[400px]:text-xl sm:text-2xl text-espresso leading-tight">
+                <!-- Позиция 2: Мяч для пилатеса 25 см — фото -->
+                <div class="reveal-item bg-ivory border border-espresso/15 rounded-sm glossy-shadow overflow-hidden flex flex-col sm:flex-row items-stretch">
+                    <div class="sm:w-1/2 p-6 sm:p-7 flex flex-col justify-between gap-3">
+                        <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-oxblood/75">02 / ИНВЕНТАРЬ</span>
+                        <h3 class="font-serif text-2xl sm:text-[28px] leading-tight text-espresso font-normal">
                             Мяч для пилатеса 25 см
-                        </span>
+                        </h3>
+                        <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-espresso/55">Мягкий мяч 25 см</span>
                     </div>
-                    <div class="relative overflow-hidden aspect-square w-full bg-white rounded-sm border border-espresso/10">
-                        <img src="images/equip2.jpg" alt="Мяч для пилатеса 25 см" class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105">
+                    <div class="sm:w-1/2 aspect-[4/3] sm:aspect-auto sm:min-h-[190px] bg-stoneLight overflow-hidden shrink-0">
+                        <img 
+                            src="images/equip2.jpg" 
+                            onerror="this.onerror=null;this.src='https://placehold.co/600x450/CFC7BD/5A1618?text=Мяч+25+см';"
+                            alt="Мяч для пилатеса 25 см" 
+                            class="zoomable-photo w-full h-full object-cover object-center"
+                        >
                     </div>
                 </div>
 
-                <!-- 3. Мячи Франклина -->
-                <div class="bg-ivory border border-espresso/15 p-3 sm:p-4 rounded-sm glossy-shadow flex flex-col justify-between group">
-                    <div class="pb-2.5 sm:pb-3.5 border-b border-espresso/10 mb-2.5 sm:mb-3.5 min-h-[44px] sm:min-h-[56px] flex items-center justify-center text-center">
-                        <span class="font-serif text-lg min-[400px]:text-xl sm:text-2xl text-espresso leading-tight">
+                <!-- Позиция 3: Мячи Франклина — фото -->
+                <div class="reveal-item bg-ivory border border-espresso/15 rounded-sm glossy-shadow overflow-hidden flex flex-col sm:flex-row items-stretch">
+                    <div class="sm:w-1/2 p-6 sm:p-7 flex flex-col justify-between gap-3">
+                        <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-oxblood/75">03 / ИНВЕНТАРЬ</span>
+                        <h3 class="font-serif text-2xl sm:text-[28px] leading-tight text-espresso font-normal">
                             Мячи Франклина
-                        </span>
+                        </h3>
+                        <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-espresso/55">Для релиза и чувствительности</span>
                     </div>
-                    <div class="relative overflow-hidden aspect-square w-full bg-white rounded-sm border border-espresso/10">
-                        <img src="images/equip3.jpg" alt="Мячи Франклина" class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105">
+                    <div class="sm:w-1/2 aspect-[4/3] sm:aspect-auto sm:min-h-[190px] bg-stoneLight overflow-hidden shrink-0">
+                        <img 
+                            src="images/equip3.jpg" 
+                            onerror="this.onerror=null;this.src='https://placehold.co/600x450/CFC7BD/5A1618?text=Мячи+Франклина';"
+                            alt="Мячи Франклина" 
+                            class="zoomable-photo w-full h-full object-cover object-center"
+                        >
                     </div>
                 </div>
 
-                <!-- 4. Эспандер ленточный -->
-                <div class="bg-ivory border border-espresso/15 p-3 sm:p-4 rounded-sm glossy-shadow flex flex-col justify-between group">
-                    <div class="pb-2.5 sm:pb-3.5 border-b border-espresso/10 mb-2.5 sm:mb-3.5 min-h-[44px] sm:min-h-[56px] flex items-center justify-center text-center">
-                        <span class="font-serif text-lg min-[400px]:text-xl sm:text-2xl text-espresso leading-tight">
+                <!-- Позиция 4: Эспандер ленточный — фото -->
+                <div class="reveal-item bg-ivory border border-espresso/15 rounded-sm glossy-shadow overflow-hidden flex flex-col sm:flex-row items-stretch">
+                    <div class="sm:w-1/2 p-6 sm:p-7 flex flex-col justify-between gap-3">
+                        <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-oxblood/75">04 / ИНВЕНТАРЬ</span>
+                        <h3 class="font-serif text-2xl sm:text-[28px] leading-tight text-espresso font-normal">
                             Эспандер ленточный
-                        </span>
+                        </h3>
+                        <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-espresso/55">Эластичная лента</span>
                     </div>
-                    <div class="relative overflow-hidden aspect-square w-full bg-white rounded-sm border border-espresso/10">
-                        <img src="images/equip4.jpg" alt="Эспандер ленточный" class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105">
+                    <div class="sm:w-1/2 aspect-[4/3] sm:aspect-auto sm:min-h-[190px] bg-stoneLight overflow-hidden shrink-0">
+                        <img 
+                            src="images/equip4.jpg" 
+                            onerror="this.onerror=null;this.src='https://placehold.co/600x450/CFC7BD/5A1618?text=Эспандер+ленточный';"
+                            alt="Эспандер ленточный" 
+                            class="zoomable-photo w-full h-full object-cover object-center"
+                        >
                     </div>
                 </div>
 
@@ -1195,13 +1204,18 @@
             <!-- Блок CTA после оборудования -->
             <div class="reveal-item mt-10 sm:mt-14 bg-oxblood text-ivory p-7 sm:p-11 rounded-sm glossy-shadow">
                 <div class="flex flex-col xl:flex-row items-center justify-between gap-6">
-                    <div class="flex items-baseline gap-4 shrink-0 whitespace-nowrap">
-                        <span class="font-serif text-4xl sm:text-5xl font-semibold text-ivory whitespace-nowrap">4990&nbsp;Р</span>
-                        <span class="font-serif text-2xl text-stoneWarm/60 line-through whitespace-nowrap">7990&nbsp;Р</span>
+                    <div class="text-center xl:text-left shrink-0">
+                        <div class="flex items-baseline justify-center xl:justify-start gap-4 shrink-0 whitespace-nowrap">
+                            <span class="font-serif text-4xl sm:text-5xl font-semibold text-ivory whitespace-nowrap">4490&nbsp;Р</span>
+                            <span class="font-serif text-2xl text-stoneWarm/60 line-through whitespace-nowrap">7990&nbsp;Р</span>
+                        </div>
+                        <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-stoneWarm/85 mt-1.5">
+                            Цена действует до 31 декабря
+                        </p>
                     </div>
 
                     <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 sm:gap-4 w-full xl:w-auto">
-                        <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-ivory rounded-full px-9 py-4 text-xs font-semibold uppercase tracking-[0.2em] w-full sm:w-auto text-center cursor-pointer inline-flex items-center justify-center whitespace-nowrap">
+                        <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-ivory shimmer-btn rounded-full px-9 py-4 text-xs font-semibold uppercase tracking-[0.2em] w-full sm:w-auto text-center cursor-pointer inline-flex items-center justify-center">
                             ПРИСОЕДИНИТЬСЯ
                         </a>
                         <a href="https://t.me/christinanefedova_info" target="_blank" rel="noopener noreferrer" class="pill-outline-light rounded-full px-6 py-4 text-[11px] font-medium uppercase tracking-[0.14em] w-full sm:w-auto text-center">
@@ -1217,80 +1231,79 @@
         </div>
     </section>
 
-    <!-- ==================== 8. ВАШ ТРЕНЕР — КРИСТИНА НЕФЁДОВА (images/trainer.jpg) ==================== -->
-    <section id="trainer" class="bg-ivory text-espresso py-16 sm:py-28 border-b border-espresso/15">
+    <!-- ==================== 8. ВАШ ТРЕНЕР — КРИСТИНА НЕФЁДОВА ==================== -->
+    <section id="trainer" class="bg-ivory text-espresso py-20 sm:py-28 border-b border-espresso/15">
         <div class="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12">
             
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
                 
-                <!-- Круглый портрет тренера с «дышащей» органической бордовой SVG-подложкой -->
+                <!-- Круглый портрет тренера -->
                 <div class="reveal-item lg:col-span-5">
-                    <div class="max-w-[330px] sm:max-w-[430px] mx-auto">
+                    <div class="max-w-[440px] mx-auto">
                         <div class="relative aspect-square w-full flex items-center justify-center">
                             
-                            <!-- Органическая многослойная SVG-подложка с плавным дыханием -->
                             <svg viewBox="0 0 500 500" class="absolute inset-0 w-full h-full pointer-events-none select-none overflow-visible" aria-hidden="true">
-                                <path class="blob-breathe-back" d="M 62,192 C 42,102 104,34 188,68 C 266,100 326,88 416,86 C 482,84 504,158 462,226 C 422,292 384,344 338,402 C 282,472 168,452 106,456 C 42,460 36,386 58,312 C 74,258 76,252 62,192 Z" fill="#A56B6C" opacity="0.65" />
-                                <path class="blob-breathe-front" d="M 244,64 C 318,46 398,16 432,76 C 464,132 436,198 474,268 C 510,334 468,386 382,412 C 304,436 254,436 168,418 C 102,404 54,328 24,264 C -6,200 36,178 104,156 C 166,136 184,78 244,64 Z" fill="#5A1618" />
+                                <path d="M 62,192 C 42,102 104,34 188,68 C 266,100 326,88 416,86 C 482,84 504,158 462,226 C 422,292 384,344 338,402 C 282,472 168,452 106,456 C 42,460 36,386 58,312 C 74,258 76,252 62,192 Z" fill="#A56B6C" opacity="0.65" class="breath-layer" />
+                                <path d="M 244,64 C 318,46 398,16 432,76 C 464,132 436,198 474,268 C 510,334 468,386 382,412 C 304,436 254,436 168,418 C 102,404 54,328 24,264 C -6,200 36,178 104,156 C 166,136 184,78 244,64 Z" fill="#5A1618" class="breath-layer" style="animation-delay: -3.5s;" />
                             </svg>
 
-                            <!-- Круглое фото тренера (images/trainer.jpg) -->
-                            <div class="relative z-10 w-[70%] h-[70%] rounded-full overflow-hidden bg-oxbloodDeep glossy-shadow border-2 border-ivory/25">
+                            <div class="relative z-10 w-[70%] h-[70%] rounded-full overflow-hidden bg-oxbloodDeep glossy-shadow">
                                 <img 
                                     src="images/trainer.jpg" 
+                                    onerror="this.onerror=null;this.src='https://placehold.co/650x650/5A1618/F5F0E6?text=Кристина+Нефёдова';"
                                     alt="Ваш тренер Кристина Нефёдова" 
-                                    class="w-full h-full object-cover object-[50%_24%]"
+                                    class="zoomable-photo w-full h-full object-cover object-[50%_18%]"
                                 >
                             </div>
 
                         </div>
 
                         <div class="mt-4 sm:mt-6 text-center sm:text-right pr-2">
-                            <span class="font-script text-2xl sm:text-3xl text-oxblood">Кристина Нефёдова</span>
+                            <span class="font-script text-3xl text-oxblood">Кристина Нефёдова</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Все 6 регалий тренера, выровненные по левому краю -->
-                <div class="reveal-item lg:col-span-7 space-y-5 sm:space-y-6 text-left">
-                    <div class="text-left">
-                        <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-oxblood block">ВАШ ТРЕНЕР</span>
+                <!-- Регалии тренера (выровнены по левому краю) -->
+                <div class="reveal-item lg:col-span-7 space-y-6 text-left">
+                    <div>
+                        <span class="font-mono text-[11px] uppercase tracking-[0.26em] text-oxblood block">ВАШ ТРЕНЕР</span>
                     </div>
 
                     <div class="h-px bg-oxblood/25 w-full"></div>
 
-                    <ul class="space-y-4 sm:space-y-5 text-left">
-                        <li class="flex items-start gap-3.5 sm:gap-4">
+                    <ul class="space-y-4 sm:space-y-5">
+                        <li class="flex items-start gap-4">
                             <span class="font-serif italic text-xl text-oxblood mt-0.5">✦</span>
                             <span class="text-base sm:text-lg text-espresso leading-relaxed">
                                 Сертифицированный специалист послеродового восстановления с опытом более 7 лет
                             </span>
                         </li>
-                        <li class="flex items-start gap-3.5 sm:gap-4">
+                        <li class="flex items-start gap-4">
                             <span class="font-serif italic text-xl text-oxblood mt-0.5">✦</span>
                             <span class="text-base sm:text-lg text-espresso leading-relaxed">
                                 Дипломированный нутрициолог
                             </span>
                         </li>
-                        <li class="flex items-start gap-3.5 sm:gap-4">
+                        <li class="flex items-start gap-4">
                             <span class="font-serif italic text-xl text-oxblood mt-0.5">✦</span>
                             <span class="text-base sm:text-lg text-espresso leading-relaxed">
                                 Консультант по грудному вскармливанию и прикорму
                             </span>
                         </li>
-                        <li class="flex items-start gap-3.5 sm:gap-4">
+                        <li class="flex items-start gap-4">
                             <span class="font-serif italic text-xl text-oxblood mt-0.5">✦</span>
                             <span class="text-base sm:text-lg text-espresso leading-relaxed">
                                 Мама, которая прошла опыт домашних родов, закрытия диастаза и восстановления после спортивной травмы
                             </span>
                         </li>
-                        <li class="flex items-start gap-3.5 sm:gap-4">
+                        <li class="flex items-start gap-4">
                             <span class="font-serif italic text-xl text-oxblood mt-0.5">✦</span>
                             <span class="text-base sm:text-lg text-espresso leading-relaxed">
                                 Автор женских программ по восстановлению с 2019 года
                             </span>
                         </li>
-                        <li class="flex items-start gap-3.5 sm:gap-4">
+                        <li class="flex items-start gap-4">
                             <span class="font-serif italic text-xl text-oxblood mt-0.5">✦</span>
                             <span class="text-base sm:text-lg text-espresso leading-relaxed">
                                 Помогла 1000+ женщин обрести ровную осанку, плоский живот, закрыть диастаз, забыть про подтекания и опущения и забеременеть благодаря занятиям
@@ -1304,134 +1317,134 @@
     </section>
 
     <!-- ==================== 9. ЧАСТЫЕ ВОПРОСЫ (FAQ АККОРДЕОН — ВСЕ 7 ВОПРОСОВ) ==================== -->
-    <section id="faq" class="bg-stoneWarm/65 paper-grain text-espresso py-16 sm:py-28">
+    <section id="faq" class="bg-stoneWarm/65 paper-grain text-espresso py-20 sm:py-28">
         <div class="max-w-4xl mx-auto px-4 sm:px-8">
             
-            <div class="reveal-item text-center mb-10 sm:mb-16">
-                <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-oxblood block mb-2">
+            <div class="reveal-item text-center mb-14 sm:mb-16">
+                <span class="font-mono text-[11px] uppercase tracking-[0.26em] text-oxblood block mb-2">
                     ОТВЕТЫ НА ЧАСТЫЕ ВОПРОСЫ
                 </span>
-                <h2 class="font-serif text-3xl sm:text-5xl md:text-[56px] leading-[1.08] text-espresso font-normal">
+                <h2 class="font-serif text-4xl sm:text-5xl md:text-[56px] leading-[1.06] text-espresso font-normal">
                     Всё, что важно знать перед стартом
                 </h2>
             </div>
 
-            <div class="reveal-item bg-ivory rounded-sm border border-espresso/15 divide-y divide-espresso/15 px-5 sm:px-10 glossy-shadow">
+            <div class="reveal-item bg-ivory rounded-sm border border-espresso/15 divide-y divide-espresso/15 px-6 sm:px-10 glossy-shadow">
                 
                 <!-- 1 -->
-                <div class="faq-row open py-5 sm:py-7">
+                <div class="faq-row open py-6 sm:py-7">
                     <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 text-left cursor-pointer">
-                        <span class="font-serif text-xl sm:text-[29px] text-espresso leading-snug">
+                        <span class="font-serif text-2xl sm:text-[29px] text-espresso leading-snug">
                             Когда ожидать результаты?
                         </span>
-                        <span class="faq-plus w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-oxblood/35 flex items-center justify-center text-oxblood transition-all duration-300 shrink-0 text-xl leading-none">
+                        <span class="faq-plus w-9 h-9 rounded-full border border-oxblood/35 flex items-center justify-center text-oxblood transition-all duration-300 shrink-0 text-xl leading-none">
                             +
                         </span>
                     </button>
                     <div class="faq-body">
-                        <p class="pt-3.5 text-sm sm:text-base text-espresso/85 leading-relaxed pr-4 sm:pr-6">
+                        <p class="pt-4 text-sm sm:text-base text-espresso/85 leading-relaxed pr-6">
                             При регулярных занятиях первые результаты будут уже через 2 недели. Существенные результаты через 4 недели, а полное восстановление обычно требует 8 недель. Многое зависит от исходного запроса и вашего состояния.
                         </p>
                     </div>
                 </div>
 
                 <!-- 2 -->
-                <div class="faq-row py-5 sm:py-7">
+                <div class="faq-row py-6 sm:py-7">
                     <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 text-left cursor-pointer">
-                        <span class="font-serif text-xl sm:text-[29px] text-espresso leading-snug">
+                        <span class="font-serif text-2xl sm:text-[29px] text-espresso leading-snug">
                             Если нет опыта?
                         </span>
-                        <span class="faq-plus w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-oxblood/35 flex items-center justify-center text-oxblood transition-all duration-300 shrink-0 text-xl leading-none">
+                        <span class="faq-plus w-9 h-9 rounded-full border border-oxblood/35 flex items-center justify-center text-oxblood transition-all duration-300 shrink-0 text-xl leading-none">
                             +
                         </span>
                     </button>
                     <div class="faq-body">
-                        <p class="pt-3.5 text-sm sm:text-base text-espresso/85 leading-relaxed pr-4 sm:pr-6">
+                        <p class="pt-4 text-sm sm:text-base text-espresso/85 leading-relaxed pr-6">
                             Для занятий не нужен спортивный опыт и физическая подготовка. Это мягкие тренировки в плавном темпе с детальным пояснением техники и Чатом для всех вопросов и консультации по самочувствию.
                         </p>
                     </div>
                 </div>
 
                 <!-- 3 -->
-                <div class="faq-row py-5 sm:py-7">
+                <div class="faq-row py-6 sm:py-7">
                     <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 text-left cursor-pointer">
-                        <span class="font-serif text-xl sm:text-[29px] text-espresso leading-snug">
+                        <span class="font-serif text-2xl sm:text-[29px] text-espresso leading-snug">
                             Какое оборудование нужно?
                         </span>
-                        <span class="faq-plus w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-oxblood/35 flex items-center justify-center text-oxblood transition-all duration-300 shrink-0 text-xl leading-none">
+                        <span class="faq-plus w-9 h-9 rounded-full border border-oxblood/35 flex items-center justify-center text-oxblood transition-all duration-300 shrink-0 text-xl leading-none">
                             +
                         </span>
                     </button>
                     <div class="faq-body">
-                        <p class="pt-3.5 text-sm sm:text-base text-espresso/85 leading-relaxed pr-4 sm:pr-6">
+                        <p class="pt-4 text-sm sm:text-base text-espresso/85 leading-relaxed pr-6">
                             Полотенце среднего размера, мяч для пилатеса 25 см, мячи Франклина, эластичная резинка (есть на маркетплейсах, информация будет в Чате), коврик.
                         </p>
                     </div>
                 </div>
 
                 <!-- 4 -->
-                <div class="faq-row py-5 sm:py-7">
+                <div class="faq-row py-6 sm:py-7">
                     <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 text-left cursor-pointer">
-                        <span class="font-serif text-xl sm:text-[29px] text-espresso leading-snug">
+                        <span class="font-serif text-2xl sm:text-[29px] text-espresso leading-snug">
                             Когда можно начинать заниматься после родов?
                         </span>
-                        <span class="faq-plus w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-oxblood/35 flex items-center justify-center text-oxblood transition-all duration-300 shrink-0 text-xl leading-none">
+                        <span class="faq-plus w-9 h-9 rounded-full border border-oxblood/35 flex items-center justify-center text-oxblood transition-all duration-300 shrink-0 text-xl leading-none">
                             +
                         </span>
                     </button>
                     <div class="faq-body">
-                        <p class="pt-3.5 text-sm sm:text-base text-espresso/85 leading-relaxed pr-4 sm:pr-6">
+                        <p class="pt-4 text-sm sm:text-base text-espresso/85 leading-relaxed pr-6">
                             Если нет противопоказаний, то через 1 месяц после естественных родов, через 2 месяца после Кесарева сечения.
                         </p>
                     </div>
                 </div>
 
                 <!-- 5 -->
-                <div class="faq-row py-5 sm:py-7">
+                <div class="faq-row py-6 sm:py-7">
                     <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 text-left cursor-pointer">
-                        <span class="font-serif text-xl sm:text-[29px] text-espresso leading-snug">
+                        <span class="font-serif text-2xl sm:text-[29px] text-espresso leading-snug">
                             Есть ли смысл начинать, если после беременности прошло много лет?
                         </span>
-                        <span class="faq-plus w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-oxblood/35 flex items-center justify-center text-oxblood transition-all duration-300 shrink-0 text-xl leading-none">
+                        <span class="faq-plus w-9 h-9 rounded-full border border-oxblood/35 flex items-center justify-center text-oxblood transition-all duration-300 shrink-0 text-xl leading-none">
                             +
                         </span>
                     </button>
                     <div class="faq-body">
-                        <p class="pt-3.5 text-sm sm:text-base text-espresso/85 leading-relaxed pr-4 sm:pr-6">
+                        <p class="pt-4 text-sm sm:text-base text-espresso/85 leading-relaxed pr-6">
                             Это не имеет значения: организм способен восстанавливаться, можно начать и спустя 15 лет, результаты вас удивят!
                         </p>
                     </div>
                 </div>
 
                 <!-- 6 -->
-                <div class="faq-row py-5 sm:py-7">
+                <div class="faq-row py-6 sm:py-7">
                     <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 text-left cursor-pointer">
-                        <span class="font-serif text-xl sm:text-[29px] text-espresso leading-snug">
+                        <span class="font-serif text-2xl sm:text-[29px] text-espresso leading-snug">
                             Я не планирую беременность и не рожала, нужно ли мне?
                         </span>
-                        <span class="faq-plus w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-oxblood/35 flex items-center justify-center text-oxblood transition-all duration-300 shrink-0 text-xl leading-none">
+                        <span class="faq-plus w-9 h-9 rounded-full border border-oxblood/35 flex items-center justify-center text-oxblood transition-all duration-300 shrink-0 text-xl leading-none">
                             +
                         </span>
                     </button>
                     <div class="faq-body">
-                        <p class="pt-3.5 text-sm sm:text-base text-espresso/85 leading-relaxed pr-4 sm:pr-6">
+                        <p class="pt-4 text-sm sm:text-base text-espresso/85 leading-relaxed pr-6">
                             Занятия решают вопросы, которые появляются не только при беременности. Вы сможете выровнять таз, решить вопросы с ПМС, подтеканием, забором воздуха, болями в спине от сидячей работы, повысить либидо, расправить осанку и получить шикарный животик. А также это профилактика эндометриоза и новообразований, раннего климакса.
                         </p>
                     </div>
                 </div>
 
                 <!-- 7 -->
-                <div class="faq-row py-5 sm:py-7">
+                <div class="faq-row py-6 sm:py-7">
                     <button type="button" class="faq-btn w-full flex items-center justify-between gap-4 text-left cursor-pointer">
-                        <span class="font-serif text-xl sm:text-[29px] text-espresso leading-snug">
+                        <span class="font-serif text-2xl sm:text-[29px] text-espresso leading-snug">
                             Как занятия помогут при планировании беременности?
                         </span>
-                        <span class="faq-plus w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-oxblood/35 flex items-center justify-center text-oxblood transition-all duration-300 shrink-0 text-xl leading-none">
+                        <span class="faq-plus w-9 h-9 rounded-full border border-oxblood/35 flex items-center justify-center text-oxblood transition-all duration-300 shrink-0 text-xl leading-none">
                             +
                         </span>
                     </button>
                     <div class="faq-body">
-                        <p class="pt-3.5 text-sm sm:text-base text-espresso/85 leading-relaxed pr-4 sm:pr-6">
+                        <p class="pt-4 text-sm sm:text-base text-espresso/85 leading-relaxed pr-6">
                             Вы обеспечите отличное кровоснабжение органов малого таза, выровняете таз, расслабите нервную систему и снимете гипертонус, что создает идеальные условия для зачатия. Также вы подготовите тело к вынашиванию, мягким родам и более быстрому восстановлению.
                         </p>
                     </div>
@@ -1441,72 +1454,75 @@
         </div>
     </section>
 
-    <!-- ==================== 10. ФИНАЛЬНЫЙ ОТДЕЛЬНЫЙ ПРОДАЮЩИЙ БЛОК ПЕРЕД ФУТЕРОМ ==================== -->
-    <section class="bg-oxblood text-ivory py-20 sm:py-28 border-t border-ivory/15 relative overflow-hidden">
-        <div class="reveal-item max-w-[1140px] mx-auto px-4 sm:px-8 lg:px-12 relative z-10">
-            <div class="bg-oxbloodDeep/90 border border-ivory/25 p-3 sm:p-4 rounded-sm glossy-shadow">
-                <div class="border border-ivory/20 px-6 py-12 sm:px-14 sm:py-16 text-center space-y-7">
-                    
-                    <div class="inline-flex items-center gap-2.5 rounded-full border border-ivory/30 bg-oxblood px-5 py-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-ivory animate-pulse"></span>
-                        <span class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.24em] text-ivory">
-                            СТАРТ КЛУБА — 11 ЯНВАРЯ • ДОСТУП 1 МЕСЯЦ
-                        </span>
-                    </div>
+    <!-- ==================== ФИНАЛЬНЫЙ ПРИЗЫВ К ДЕЙСТВИЮ ==================== -->
+    <section class="bg-oxblood text-ivory py-20 sm:py-28 border-t border-ivory/15">
+        <div class="max-w-4xl mx-auto px-4 sm:px-8 text-center">
+            <div class="reveal-item bg-oxbloodDeep/90 border border-ivory/20 rounded-sm p-8 sm:p-14 glossy-shadow space-y-7">
+                <div class="inline-flex items-center gap-2.5 bg-ivory/15 border border-ivory/25 px-4 py-1.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-ivory"></span>
+                    <span class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-ivory">
+                        СТАРТ КЛУБА — 11&nbsp;ЯНВАРЯ • ДОСТУП 1 МЕСЯЦ
+                    </span>
+                </div>
 
-                    <div class="max-w-2xl mx-auto space-y-2">
-                        <h2 class="font-serif text-4xl sm:text-5xl md:text-[58px] leading-[1.05] text-ivory font-normal">
-                            Присоединяйтесь к Клубу «Горячие тела»
-                        </h2>
-                        <p class="font-script text-2xl sm:text-3xl text-stoneWarm pt-1">
-                            начните путь к здоровой осанке и плоскому животу уже 11 января
-                        </p>
-                    </div>
+                <div class="max-w-2xl mx-auto space-y-2">
+                    <h2 class="font-serif text-4xl sm:text-5xl md:text-[58px] leading-[1.05] text-ivory font-normal">
+                        Присоединяйтесь к Клубу «Горячие тела»
+                    </h2>
+                    <p class="font-script text-2xl sm:text-3xl text-stoneWarm pt-1">
+                        начните путь к здоровой осанке и плоскому животу<br>
+                        <span class="whitespace-nowrap">уже 11&nbsp;января</span>
+                    </p>
+                </div>
 
-                    <!-- Стоимость строго в одну строку -->
-                    <div class="flex items-baseline justify-center gap-4 sm:gap-5 pt-1 shrink-0 whitespace-nowrap">
-                        <span class="font-serif text-5xl sm:text-6xl md:text-[68px] font-semibold text-ivory leading-none whitespace-nowrap">4990&nbsp;Р</span>
+                <!-- Стоимость строго в одну строку + подпись о сроке действия цены -->
+                <div class="space-y-2 pt-1">
+                    <div class="flex items-baseline justify-center gap-4 sm:gap-5 shrink-0 whitespace-nowrap">
+                        <span class="font-serif text-5xl sm:text-6xl md:text-[68px] font-semibold text-ivory leading-none whitespace-nowrap">4490&nbsp;Р</span>
                         <span class="font-serif text-2xl sm:text-3xl text-stoneWarm/55 line-through leading-none whitespace-nowrap">7990&nbsp;Р</span>
                     </div>
+                    <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-stoneWarm/85">
+                        Цена действует до 31 декабря
+                    </p>
+                </div>
 
-                    <!-- Кнопки оплаты и связи с менеджером -->
-                    <div class="pt-2 flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3.5 sm:gap-4 max-w-3xl mx-auto">
-                        <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-ivory rounded-full px-11 py-4 text-xs font-semibold uppercase tracking-[0.22em] w-full sm:w-auto text-center cursor-pointer shadow-lg inline-flex items-center justify-center whitespace-nowrap">
-                            ПРИСОЕДИНИТЬСЯ К КЛУБУ
-                        </a>
-                        <a href="https://t.me/christinanefedova_info" target="_blank" rel="noopener noreferrer" class="pill-outline-light rounded-full px-7 py-4 text-[11px] font-medium uppercase tracking-[0.15em] w-full sm:w-auto text-center">
-                            НАПИСАТЬ В ТЕЛЕГРАМ
-                        </a>
-                        <a href="https://wa.me/375293238065" target="_blank" rel="noopener noreferrer" class="pill-outline-light rounded-full px-7 py-4 text-[11px] font-medium uppercase tracking-[0.15em] w-full sm:w-auto text-center">
-                            НАПИСАТЬ В WHATSAPP
-                        </a>
-                    </div>
-
+                <!-- Кнопки оплаты и связи с менеджером -->
+                <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3.5 sm:gap-4 pt-2">
+                    <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-ivory shimmer-btn rounded-full px-10 py-4 text-xs font-semibold uppercase tracking-[0.2em] w-full sm:w-auto text-center cursor-pointer inline-flex items-center justify-center">
+                        ПРИСОЕДИНИТЬСЯ К КЛУБУ
+                    </a>
+                    <a href="https://t.me/christinanefedova_info" target="_blank" rel="noopener noreferrer" class="pill-outline-light rounded-full px-7 py-4 text-[11px] font-medium uppercase tracking-[0.16em] w-full sm:w-auto text-center">
+                        НАПИСАТЬ В ТЕЛЕГРАМ
+                    </a>
+                    <a href="https://wa.me/375293238065" target="_blank" rel="noopener noreferrer" class="pill-outline-light rounded-full px-7 py-4 text-[11px] font-medium uppercase tracking-[0.16em] w-full sm:w-auto text-center">
+                        НАПИСАТЬ В WHATSAPP
+                    </a>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- ==================== 11. ЧИСТЫЙ ФУТЕР С ЮРИДИЧЕСКИМИ РЕКВИЗИТАМИ ==================== -->
-    <footer class="bg-oxbloodDeep text-ivory py-14 sm:py-16 border-t border-ivory/15">
+    <!-- ==================== 10. ФУТЕР ==================== -->
+    <footer class="bg-oxbloodDeep text-ivory py-16 sm:py-20 border-t border-ivory/15">
         <div class="max-w-[1380px] mx-auto px-4 sm:px-8 lg:px-12">
             
-            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-10 border-b border-ivory/15">
-                <div class="space-y-1.5">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-ivory/15">
+                <div class="md:col-span-6 space-y-3">
                     <p class="font-serif text-3xl sm:text-4xl text-ivory">
                         Клуб “Горячие тела: осанка и тазовое дно”
                     </p>
-                    <p class="font-infant italic text-2xl text-stoneWarm">
-                        с Кристиной Нефёдовой • Старт 11 января
+                    <p class="font-infant italic text-2xl text-stoneWarm leading-snug">
+                        с Кристиной Нефёдовой<br>
+                        <span class="whitespace-nowrap">Старт 11&nbsp;января</span>
                     </p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-3">
-                    <a href="https://t.me/christinanefedova_info" target="_blank" rel="noopener noreferrer" class="pill-outline-light rounded-full px-6 py-3 text-[11px] font-medium uppercase tracking-[0.16em] whitespace-nowrap">
-                        ТЕЛЕГРАМ МЕНЕДЖЕРА
+                <div class="md:col-span-6 flex flex-col sm:flex-row md:justify-end items-start sm:items-center gap-4">
+                    <a href="https://kristinanefedova.getplatinum.ru/payment/PlyIsrg" target="_blank" rel="noopener noreferrer" class="pill-ivory shimmer-btn rounded-full px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center justify-center">
+                        ПРИСОЕДИНИТЬСЯ • 4490&nbsp;Р
                     </a>
-                    <a href="https://wa.me/375293238065" target="_blank" rel="noopener noreferrer" class="pill-outline-light rounded-full px-6 py-3 text-[11px] font-medium uppercase tracking-[0.16em] whitespace-nowrap">
-                        WHATSAPP МЕНЕДЖЕРА
+                    <a href="https://t.me/christinanefedova_info" target="_blank" rel="noopener noreferrer" class="pill-outline-light rounded-full px-7 py-3.5 text-[11px] font-medium uppercase tracking-[0.16em] whitespace-nowrap">
+                        ТЕЛЕГРАМ МЕНЕДЖЕРА
                     </a>
                 </div>
             </div>
@@ -1525,116 +1541,129 @@
         </div>
     </footer>
 
-    <!-- ==================== ЛАЙТБОКС ДЛЯ ПРОСМОТРА КЕЙСОВ И ОТЗЫВОВ В ПОЛНЫЙ РАЗМЕР ==================== -->
-    <div id="photoLightbox" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-espresso/90 backdrop-blur-sm cursor-zoom-out">
-        <button id="closeLightboxBtn" aria-label="Закрыть фото" class="absolute top-5 right-5 w-10 h-10 rounded-full border border-ivory/35 text-ivory flex items-center justify-center hover:bg-oxblood hover:border-oxblood transition-colors cursor-pointer">
+    <!-- ==================== ЛАЙТБОКС ДЛЯ ПРОСМОТРА ФОТО И ОТЗЫВОВ ==================== -->
+    <div id="photoLightbox" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-8 bg-espresso/90 backdrop-blur-sm">
+        <button id="closeLightboxBtn" type="button" aria-label="Закрыть фото" class="absolute top-5 right-5 w-11 h-11 rounded-full bg-ivory text-espresso hover:bg-stoneWarm flex items-center justify-center text-lg cursor-pointer shadow-lg">
             ✕
         </button>
-        <img id="lightboxImg" src="" alt="Увеличенное фото" class="max-w-full max-h-[88vh] rounded-sm shadow-2xl object-contain">
+        <img id="lightboxImg" src="" alt="Увеличенное изображение" class="max-w-full max-h-[88vh] object-contain rounded-sm shadow-2xl bg-ivory p-2">
     </div>
 
     <script>
-        // 1. Управление полноэкранным меню-шторкой
-        const drawer = document.getElementById('fullscreenDrawer');
-        const openDrawerBtn = document.getElementById('openDrawerBtn');
-        const closeDrawerBtn = document.getElementById('closeDrawerBtn');
-        const drawerLinks = document.querySelectorAll('.drawer-link');
+        // Безопасная инициализация всех интерактивных элементов
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Полноэкранное меню-шторка
+            const drawer = document.getElementById('fullscreenDrawer');
+            const openDrawerBtn = document.getElementById('openDrawerBtn');
+            const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+            const drawerLinks = document.querySelectorAll('.drawer-link');
 
-        function openDrawer() {
-            if (!drawer) return;
-            drawer.classList.remove('drawer-closed');
-            drawer.classList.add('drawer-open');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeDrawer() {
-            if (!drawer) return;
-            drawer.classList.remove('drawer-open');
-            drawer.classList.add('drawer-closed');
-            document.body.style.overflow = '';
-        }
-
-        if (openDrawerBtn) openDrawerBtn.addEventListener('click', openDrawer);
-        if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
-        drawerLinks.forEach(link => link.addEventListener('click', closeDrawer));
-
-        // 2. Аккордеон FAQ
-        const faqRows = document.querySelectorAll('.faq-row');
-        faqRows.forEach(row => {
-            const btn = row.querySelector('.faq-btn');
-            if (!btn) return;
-            btn.addEventListener('click', () => {
-                const isOpen = row.classList.contains('open');
-                faqRows.forEach(r => r.classList.remove('open'));
-                if (!isOpen) row.classList.add('open');
-            });
-        });
-
-        // 3. Лайтбокс для просмотра кейсов и отзывов
-        const photoLightbox = document.getElementById('photoLightbox');
-        const lightboxImg = document.getElementById('lightboxImg');
-        const closeLightboxBtn = document.getElementById('closeLightboxBtn');
-
-        document.querySelectorAll('.zoomable-photo').forEach(img => {
-            img.addEventListener('click', () => {
-                if (!photoLightbox || !lightboxImg) return;
-                lightboxImg.src = img.src;
-                photoLightbox.classList.remove('hidden');
-                photoLightbox.classList.add('flex');
+            function openDrawer() {
+                if (!drawer) return;
+                drawer.classList.remove('drawer-closed');
+                drawer.classList.add('drawer-open');
                 document.body.style.overflow = 'hidden';
-            });
-        });
-
-        function closePhotoLightbox() {
-            if (!photoLightbox) return;
-            photoLightbox.classList.add('hidden');
-            photoLightbox.classList.remove('flex');
-            document.body.style.overflow = '';
-        }
-
-        if (photoLightbox) {
-            photoLightbox.addEventListener('click', (e) => {
-                if (e.target === photoLightbox || e.target === closeLightboxBtn) {
-                    closePhotoLightbox();
-                }
-            });
-        }
-
-        // 4. Журнальный Scroll Reveal (плавное появление блоков при прокрутке)
-        const revealObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    revealObserver.unobserve(entry.target);
-                }
-            });
-        }, {
-            threshold: 0.12,
-            rootMargin: '0px 0px -40px 0px'
-        });
-
-        document.querySelectorAll('.reveal-item').forEach(el => {
-            revealObserver.observe(el);
-        });
-
-        // 5. Линия прогресса чтения вверху шапки + деликатный параллакс редакционного фото
-        const progressBar = document.getElementById('scrollProgressBar');
-        const parallaxCard = document.querySelector('.parallax-card');
-
-        window.addEventListener('scroll', () => {
-            const scrollTop = window.scrollY;
-            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            if (progressBar && docHeight > 0) {
-                const progress = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
-                progressBar.style.width = progress + '%';
             }
 
-            if (parallaxCard && window.innerWidth >= 1024) {
-                const rect = parallaxCard.getBoundingClientRect();
-                const offset = (rect.top - window.innerHeight / 2) * -0.04;
-                parallaxCard.style.transform = `translateY(${offset.toFixed(1)}px)`;
+            function closeDrawer() {
+                if (!drawer) return;
+                drawer.classList.remove('drawer-open');
+                drawer.classList.add('drawer-closed');
+                document.body.style.overflow = '';
             }
-        }, { passive: true });
+
+            window.closeDrawer = closeDrawer;
+
+            if (openDrawerBtn) openDrawerBtn.addEventListener('click', openDrawer);
+            if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
+            drawerLinks.forEach(link => link.addEventListener('click', closeDrawer));
+
+            // 2. Аккордеон FAQ
+            const faqRows = document.querySelectorAll('.faq-row');
+            faqRows.forEach(row => {
+                const btn = row.querySelector('.faq-btn');
+                if (!btn) return;
+                btn.addEventListener('click', () => {
+                    const isOpen = row.classList.contains('open');
+                    faqRows.forEach(r => r.classList.remove('open'));
+                    if (!isOpen) row.classList.add('open');
+                });
+            });
+
+            // 3. Плавное проявление элементов при скролле (Scroll Reveal)
+            const revealItems = document.querySelectorAll('.reveal-item');
+            if ('IntersectionObserver' in window && revealItems.length > 0) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+                revealItems.forEach(item => observer.observe(item));
+            } else {
+                revealItems.forEach(item => item.classList.add('is-visible'));
+            }
+
+            // 4. Индикатор прогресса чтения и лёгкий параллакс
+            const progressBar = document.getElementById('readingProgressBar');
+            const parallaxPhoto = document.querySelector('.parallax-photo');
+
+            function onScroll() {
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                if (progressBar && docHeight > 0) {
+                    const percent = Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100));
+                    progressBar.style.width = percent + '%';
+                }
+
+                if (parallaxPhoto && window.innerWidth >= 1024) {
+                    const rect = parallaxPhoto.getBoundingClientRect();
+                    const offset = Math.max(-18, Math.min(18, (window.innerHeight * 0.5 - rect.top) * 0.04));
+                    parallaxPhoto.style.transform = `translateY(${offset}px)`;
+                }
+            }
+
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+
+            // 5. Лайтбокс при клике на фото и скриншоты отзывов
+            const lightbox = document.getElementById('photoLightbox');
+            const lightboxImg = document.getElementById('lightboxImg');
+            const closeLightboxBtn = document.getElementById('closeLightboxBtn');
+
+            document.querySelectorAll('.zoomable-photo').forEach(img => {
+                img.addEventListener('click', () => {
+                    if (!lightbox || !lightboxImg) return;
+                    lightboxImg.src = img.currentSrc || img.src;
+                    lightbox.classList.remove('hidden');
+                    lightbox.classList.add('flex');
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+
+            function hideLightbox() {
+                if (!lightbox) return;
+                lightbox.classList.add('hidden');
+                lightbox.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+
+            if (closeLightboxBtn) closeLightboxBtn.addEventListener('click', hideLightbox);
+            if (lightbox) {
+                lightbox.addEventListener('click', (e) => {
+                    if (e.target === lightbox) hideLightbox();
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeDrawer();
+                    hideLightbox();
+                }
+            });
+        });
     </script>
 </body>
 </html>
