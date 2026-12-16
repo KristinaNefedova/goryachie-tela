@@ -80,12 +80,30 @@
             animation-play-state: paused;
         }
 
-        /* Фирменные бордовые пилюли-кнопки */
+        /* Фирменные бордовые пилюли-кнопки + шёлковый блик (Shimmer) */
         .pill-oxblood {
+            position: relative;
+            overflow: hidden;
             background-color: #5A1618;
             color: #F5F0E6;
             border: 1px solid #5A1618;
             transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .pill-oxblood::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -130%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent 0%, rgba(245, 240, 230, 0.22) 50%, transparent 100%);
+            transform: skewX(-20deg);
+            animation: silkShimmer 5.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+            pointer-events: none;
+        }
+        @keyframes silkShimmer {
+            0%, 62% { left: -130%; }
+            100% { left: 160%; }
         }
         .pill-oxblood:hover {
             background-color: #440E10;
@@ -95,10 +113,24 @@
         }
 
         .pill-ivory {
+            position: relative;
+            overflow: hidden;
             background-color: #F5F0E6;
             color: #5A1618;
             border: 1px solid #F5F0E6;
             transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .pill-ivory::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -130%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent 0%, rgba(90, 22, 24, 0.14) 50%, transparent 100%);
+            transform: skewX(-20deg);
+            animation: silkShimmer 6.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+            pointer-events: none;
         }
         .pill-ivory:hover {
             background-color: #CFC7BD;
@@ -140,10 +172,10 @@
         /* Плавное увеличение кадров кейсов и отзывов по клику */
         .zoomable-photo {
             cursor: zoom-in;
-            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .zoomable-photo:hover {
-            transform: scale(1.02);
+            transform: scale(1.025);
         }
 
         /* Аккордеон FAQ */
@@ -178,12 +210,92 @@
             visibility: visible;
             pointer-events: auto;
         }
+
+        /* ==================== ЖУРНАЛЬНЫЕ АНИМАЦИИ ==================== */
+        /* 1. Плавное всплытие при скролле (Scroll Reveal) */
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(26px);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+        .reveal-item.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 2. Плавное появление первого экрана при загрузке */
+        @keyframes heroRise {
+            0% {
+                opacity: 0;
+                transform: translateY(22px) scale(0.985);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .hero-animate-1 {
+            animation: heroRise 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+        }
+        .hero-animate-2 {
+            animation: heroRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+        }
+        .hero-animate-3 {
+            animation: heroRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+        }
+
+        /* 3. Рисующиеся от руки каллиграфические стрелки на первом экране */
+        .draw-arrow path {
+            stroke-dasharray: 220;
+            stroke-dashoffset: 220;
+            animation: drawStroke 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.7s forwards;
+        }
+        @keyframes drawStroke {
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* 4. Дышащая органическая подложка у портрета тренера (эффект диафрагмального дыхания) */
+        @keyframes breatheBack {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.045) rotate(2.2deg); }
+        }
+        @keyframes breatheFront {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(0.97) rotate(-1.8deg); }
+        }
+        .blob-breathe-back {
+            transform-origin: center;
+            animation: breatheBack 8.5s ease-in-out infinite;
+        }
+        .blob-breathe-front {
+            transform-origin: center;
+            animation: breatheFront 7.5s ease-in-out infinite;
+        }
+
+        /* 5. Мягкое парение вклеенного кадра при прокрутке */
+        .parallax-card {
+            transition: transform 0.25s ease-out;
+            will-change: transform;
+        }
+
+        /* Уважение настроек пользователя при отключении анимаций */
+        @media (prefers-reduced-motion: reduce) {
+            .reveal-item, .hero-animate-1, .hero-animate-2, .hero-animate-3,
+            .draw-arrow path, .blob-breathe-back, .blob-breathe-front,
+            .pill-oxblood::after, .pill-ivory::after {
+                animation: none !important;
+                transition: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+                stroke-dashoffset: 0 !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-stoneWarm text-espresso selection:bg-oxblood selection:text-ivory">
 
     <!-- ==================== ХЕДЕР В ЦВЕТ ФОНА ПЕРВОЙ СТРАНИЦЫ (#CFC7BD) ==================== -->
-    <!-- Видно ТОЛЬКО имя, кнопку «ПРИСОЕДИНИТЬСЯ» и кнопку «МЕНЮ» -->
     <header class="sticky top-0 z-40 bg-stoneWarm/95 backdrop-blur-sm border-b border-espresso/10">
         <div class="max-w-[1380px] mx-auto px-2.5 min-[375px]:px-4 sm:px-8 lg:px-12 h-14 sm:h-20 flex items-center justify-between gap-1.5 sm:gap-2">
             
@@ -207,6 +319,10 @@
                 </button>
             </div>
 
+        </div>
+        <!-- Тончайшая винно-бордовая линия прогресса чтения -->
+        <div class="w-full h-[2px] bg-transparent overflow-hidden">
+            <div id="scrollProgressBar" class="h-full bg-oxblood w-0 transition-[width] duration-75 ease-out"></div>
         </div>
     </header>
 
@@ -299,15 +415,15 @@
     <section class="relative bg-stoneWarm paper-grain pt-8 sm:pt-12 overflow-hidden">
         <div class="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-12 relative">
             
-            <!-- Огромный журнальный заголовок с адаптивным масштабированием clamp -->
-            <div class="w-full max-w-5xl mx-auto text-center relative z-20 select-none px-1">
+            <!-- Огромный журнальный заголовок с плавным появлением -->
+            <div class="hero-animate-1 w-full max-w-5xl mx-auto text-center relative z-20 select-none px-1">
                 <div class="inline-flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
                     <span class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.26em] text-oxblood">
                         КЛУБ С КРИСТИНОЙ НЕФЁДОВОЙ
                     </span>
                     <span class="text-oxblood/40 hidden sm:inline">•</span>
                     <span class="inline-flex items-center gap-2 bg-oxblood text-ivory rounded-full px-3.5 py-1 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.2em] shadow-sm">
-                        <span class="w-1.5 h-1.5 rounded-full bg-ivory"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-ivory animate-pulse"></span>
                         СТАРТ КЛУБА — 11 ЯНВАРЯ
                     </span>
                 </div>
@@ -322,14 +438,14 @@
             <!-- Композиция: левые выноски + центральная обложка (images/hero.jpg) + правые выноски и кнопка -->
             <div class="relative z-10 mt-6 sm:mt-8 lg:mt-10 grid grid-cols-1 lg:grid-cols-12 items-end gap-6 lg:gap-4">
                 
-                <!-- Левая колонка: редакционные выноски -->
-                <div class="lg:col-span-4 grid grid-cols-2 lg:flex lg:flex-col justify-between lg:justify-center gap-3 sm:gap-4 lg:gap-14 pb-2 lg:pb-24 order-2 lg:order-1">
+                <!-- Левая колонка: редакционные выноски с рисующимися стрелками -->
+                <div class="hero-animate-3 lg:col-span-4 grid grid-cols-2 lg:flex lg:flex-col justify-between lg:justify-center gap-3 sm:gap-4 lg:gap-14 pb-2 lg:pb-24 order-2 lg:order-1">
                     
                     <div class="bg-ivory/45 lg:bg-transparent p-3.5 lg:p-0 rounded-sm border border-espresso/10 lg:border-0 max-w-full lg:max-w-[225px]">
                         <p class="font-mono text-[9px] min-[375px]:text-[10px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.16em] leading-relaxed text-espresso">
                             ДОМАШНИЕ ТРЕНИРОВКИ ДЛЯ ЗДОРОВОЙ ОСАНКИ И ПЛОСКОГО ЖИВОТА
                         </p>
-                        <svg class="hidden lg:block w-16 h-11 text-espresso/80 mt-2 ml-16" viewBox="0 0 72 46" fill="none">
+                        <svg class="draw-arrow hidden lg:block w-16 h-11 text-espresso/80 mt-2 ml-16" viewBox="0 0 72 46" fill="none">
                             <path d="M4 8C20 8 31 24 21 32C14 37 9 29 17 24C27 18 47 26 65 36M65 36L57 29M65 36L56 39" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
@@ -338,7 +454,7 @@
                         <p class="font-mono text-[9px] min-[375px]:text-[10px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.16em] leading-relaxed text-espresso">
                             1000+ ЖЕНЩИН ОБРЕЛИ РОВНУЮ ОСАНКУ И ЗДОРОВЬЕ ТАЗОВОГО ДНА
                         </p>
-                        <svg class="hidden lg:block w-16 h-9 text-espresso/80 mt-2 ml-12" viewBox="0 0 72 36" fill="none">
+                        <svg class="draw-arrow hidden lg:block w-16 h-9 text-espresso/80 mt-2 ml-12" viewBox="0 0 72 36" fill="none">
                             <path d="M4 16C24 30 46 28 65 13M65 13L56 12M65 13L61 21" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
@@ -346,14 +462,14 @@
                 </div>
 
                 <!-- Центральный арочный кадр обложки (images/hero.jpg) -->
-                <div class="lg:col-span-4 flex justify-center order-1 lg:order-2">
+                <div class="hero-animate-2 lg:col-span-4 flex justify-center order-1 lg:order-2">
                     <div class="relative w-full max-w-[310px] sm:max-w-[400px] lg:max-w-[440px]">
                         <div class="absolute -inset-x-2 -top-2 bottom-0 border-t border-x border-oxblood/35 rounded-t-full pointer-events-none"></div>
-                        <div class="relative overflow-hidden rounded-t-full bg-oxbloodDeep aspect-[3/4] glossy-shadow">
+                        <div class="relative overflow-hidden rounded-t-full bg-oxbloodDeep aspect-[3/4] glossy-shadow group">
                             <img 
                                 src="images/hero.jpg" 
                                 alt="Клуб Горячие тела — Кристина Нефёдова" 
-                                class="w-full h-full object-cover object-[50%_26%]"
+                                class="w-full h-full object-cover object-[50%_26%] transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
                             >
                             <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-oxbloodDeep/45 to-transparent pointer-events-none"></div>
                         </div>
@@ -361,13 +477,13 @@
                 </div>
 
                 <!-- Правая колонка: выноска + бордовая пилюля-кнопка и цена -->
-                <div class="lg:col-span-4 flex flex-col items-center lg:items-end text-center lg:text-right justify-between lg:justify-center gap-5 lg:gap-12 pb-8 lg:pb-20 order-3">
+                <div class="hero-animate-3 lg:col-span-4 flex flex-col items-center lg:items-end text-center lg:text-right justify-between lg:justify-center gap-5 lg:gap-12 pb-8 lg:pb-20 order-3">
                     
                     <div class="max-w-[260px] lg:max-w-[230px] lg:mr-4">
                         <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.16em] leading-relaxed text-espresso">
                             ВОССТАНОВЛЕНИЕ ТАЗОВОГО ДНА И КОРРЕКЦИЯ ЗА 20 МИНУТ В ДЕНЬ
                         </p>
-                        <svg class="hidden lg:block w-16 h-11 text-espresso/80 mt-2 mr-auto" viewBox="0 0 72 46" fill="none">
+                        <svg class="draw-arrow hidden lg:block w-16 h-11 text-espresso/80 mt-2 mr-auto" viewBox="0 0 72 46" fill="none">
                             <path d="M66 8C48 10 38 25 49 33C56 38 61 29 52 24C41 18 22 25 6 35M6 35L15 30M6 35L14 39" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
@@ -406,7 +522,7 @@
     <section class="bg-ivory text-espresso pt-16 sm:pt-28 pb-10 sm:pb-12 overflow-hidden">
         <div class="max-w-[1220px] mx-auto px-4 sm:px-8 lg:px-12">
             
-            <div class="relative max-w-4xl mx-auto text-center">
+            <div class="reveal-item relative max-w-4xl mx-auto text-center">
                 <p class="font-script text-2xl sm:text-4xl text-oxblood -rotate-2 mb-2 sm:mb-3">
                     Для каждой женщины, которая выбирает себя...
                 </p>
@@ -418,26 +534,26 @@
             <!-- Асимметричная журнальная вёрстка в 2 колонки -->
             <div class="mt-10 sm:mt-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
                 
-                <!-- Левая колонка: манифест + редакционный кадр (images/editorial.jpg) -->
-                <div class="lg:col-span-5 space-y-8 sm:space-y-10">
+                <!-- Левая колонка: манифест + редакционный кадр (images/editorial.jpg) с лёгким параллаксом -->
+                <div class="reveal-item lg:col-span-5 space-y-8 sm:space-y-10">
                     <p class="font-mono text-xs sm:text-[13px] uppercase leading-[1.85] tracking-[0.05em] text-espresso/90 max-w-md">
                         ВОССТАНОВЛЕНИЕ БЕЗ ИЗНУРЯЮЩИХ НАГРУЗОК И ЖЁСТКИХ ДИЕТ. МЯГКАЯ, НО ГЛУБОКАЯ РАБОТА С ДЫХАНИЕМ, НЕЙРОФИТНЕСОМ И ГЛУБОКИМИ МЫШЦАМИ КОРА ВОЗВРАЩАЕТ ТЕЛУ ЛЁГКОСТЬ, СТАТЬ И ЧУВСТВЕННОСТЬ.
                     </p>
 
-                    <div class="relative max-w-[330px] mx-auto lg:mx-0">
+                    <div class="parallax-card relative max-w-[330px] mx-auto lg:mx-0">
                         <div class="absolute -bottom-2.5 -right-2.5 w-full h-full bg-oxblood rounded-sm pointer-events-none"></div>
-                        <div class="relative overflow-hidden aspect-[4/4.5] bg-oxbloodDeep glossy-shadow">
+                        <div class="relative overflow-hidden aspect-[4/4.5] bg-oxbloodDeep glossy-shadow group">
                             <img 
                                 src="images/editorial.jpg" 
                                 alt="Эстетика осанки и женского здоровья — Кристина Нефёдова" 
-                                class="w-full h-full object-cover object-[50%_22%]"
+                                class="w-full h-full object-cover object-[50%_22%] transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
                             >
                         </div>
                     </div>
                 </div>
 
                 <!-- Правая колонка: редакционный текст + бордовая кнопка -->
-                <div class="lg:col-span-7 lg:pl-10 flex flex-col justify-center space-y-8 sm:space-y-10">
+                <div class="reveal-item lg:col-span-7 lg:pl-10 flex flex-col justify-center space-y-8 sm:space-y-10">
 
                     <div class="space-y-5 sm:space-y-6 max-w-lg">
                         <p class="font-mono text-xs sm:text-[13px] leading-[1.9] text-espresso/85">
@@ -498,7 +614,7 @@
     <section id="results" class="blinds-shadow-bg text-ivory py-16 sm:py-28 relative overflow-hidden">
         <div class="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12 relative z-10">
             
-            <div class="max-w-3xl mx-auto text-center mb-12 sm:mb-24">
+            <div class="reveal-item max-w-3xl mx-auto text-center mb-12 sm:mb-24">
                 <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-stoneWarm block mb-3">
                     ВИДИМАЯ ТРАНСФОРМАЦИЯ
                 </span>
@@ -510,7 +626,7 @@
             <div class="space-y-14 sm:space-y-28">
                 
                 <!-- ГРУППА 1: Фото кейса 1 (images/case1.jpg) слева + 3 пункта текста справа -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+                <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
                     <div class="lg:col-span-6">
                         <div class="bg-ivory text-espresso p-3.5 sm:p-5 pb-6 sm:pb-8 rounded-sm glossy-shadow">
                             <div class="relative overflow-hidden aspect-[4/3] bg-stoneWarm">
@@ -548,7 +664,7 @@
                 </div>
 
                 <!-- ГРУППА 2: 3 пункта текста слева + Фото кейса 2 (images/case2.jpg) справа -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+                <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
                     <div class="lg:col-span-6 order-2 lg:order-1">
                         <div class="bg-oxblood/95 border border-ivory/20 p-6 sm:p-11 rounded-sm">
                             <ul class="space-y-4 sm:space-y-5">
@@ -586,7 +702,7 @@
                 </div>
 
                 <!-- ГРУППА 3: Фото кейса 3 (images/case3.jpg) слева + 3 пункта текста справа -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+                <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
                     <div class="lg:col-span-6">
                         <div class="bg-ivory text-espresso p-3.5 sm:p-5 pb-6 sm:pb-8 rounded-sm glossy-shadow">
                             <div class="relative overflow-hidden aspect-[4/3] bg-stoneWarm">
@@ -624,7 +740,7 @@
                 </div>
 
                 <!-- ГРУППА 4: 3 пункта текста слева + Фото кейса 4 (images/case4.jpg) справа -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+                <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
                     <div class="lg:col-span-6 order-2 lg:order-1">
                         <div class="bg-oxblood/95 border border-ivory/20 p-6 sm:p-11 rounded-sm">
                             <ul class="space-y-4 sm:space-y-5">
@@ -665,7 +781,7 @@
 
             <!-- Галерея 5 отзывов участниц (images/review1.jpg ... images/review5.jpg) -->
             <div id="reviews" class="mt-20 sm:mt-28 pt-14 sm:pt-20 border-t border-ivory/20">
-                <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+                <div class="reveal-item text-center max-w-2xl mx-auto mb-10 sm:mb-14">
                     <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-stoneWarm block mb-2">
                         ЖИВЫЕ ОТКЛИКИ УЧАСТНИЦ
                     </span>
@@ -674,7 +790,7 @@
                     </h3>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                <div class="reveal-item grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                     <!-- Отзыв 1 -->
                     <div class="bg-ivory p-2.5 sm:p-3 rounded-sm glossy-shadow">
                         <div class="relative overflow-hidden aspect-[4/5] bg-stoneWarm rounded-sm">
@@ -719,7 +835,7 @@
     <section id="program" class="bg-oxblood text-ivory py-16 sm:py-28 border-t border-ivory/15">
         <div class="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12">
             
-            <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-20">
+            <div class="reveal-item text-center max-w-3xl mx-auto mb-12 sm:mb-20">
                 <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-stoneWarm block mb-3">
                     СТРУКТУРА АБОНЕМЕНТА
                 </span>
@@ -728,10 +844,10 @@
                 </h2>
             </div>
 
-            <!-- 6 карточек-модулей (цифры без ведущих нулей: 1..6) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            <!-- 6 карточек-модулей -->
+            <div class="reveal-item grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                 
-                <div class="bg-ivory text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px]">
+                <div class="bg-ivory text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px] transition-transform duration-500 hover:-translate-y-1">
                     <div class="flex items-center justify-between border-b border-espresso/15 pb-3">
                         <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">1 / БАЗА КЛУБА</span>
                         <span class="font-script text-xl text-oxblood">20 минут</span>
@@ -741,7 +857,7 @@
                     </p>
                 </div>
 
-                <div class="bg-stoneWarm text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px]">
+                <div class="bg-stoneWarm text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px] transition-transform duration-500 hover:-translate-y-1">
                     <div class="flex items-center justify-between border-b border-espresso/15 pb-3">
                         <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">2 / ДЫХАНИЕ И ОСЬ</span>
                         <span class="font-script text-xl text-oxblood">коррекция</span>
@@ -751,7 +867,7 @@
                     </p>
                 </div>
 
-                <div class="bg-ivory text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px]">
+                <div class="bg-ivory text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px] transition-transform duration-500 hover:-translate-y-1">
                     <div class="flex items-center justify-between border-b border-espresso/15 pb-3">
                         <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">3 / БОНУС</span>
                         <span class="font-script text-xl text-oxblood">подарок</span>
@@ -761,7 +877,7 @@
                     </p>
                 </div>
 
-                <div class="bg-stoneWarm text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px]">
+                <div class="bg-stoneWarm text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px] transition-transform duration-500 hover:-translate-y-1">
                     <div class="flex items-center justify-between border-b border-espresso/15 pb-3">
                         <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">4 / ЧАТ КЛУБА</span>
                         <span class="font-script text-xl text-oxblood">поддержка</span>
@@ -771,7 +887,7 @@
                     </p>
                 </div>
 
-                <div class="bg-ivory text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px]">
+                <div class="bg-ivory text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px] transition-transform duration-500 hover:-translate-y-1">
                     <div class="flex items-center justify-between border-b border-espresso/15 pb-3">
                         <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">5 / ДИАГНОСТИКА</span>
                         <span class="font-script text-xl text-oxblood">лично вам</span>
@@ -781,7 +897,7 @@
                     </p>
                 </div>
 
-                <div class="bg-stoneWarm text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px]">
+                <div class="bg-stoneWarm text-espresso p-7 sm:p-9 rounded-sm glossy-shadow flex flex-col justify-between min-h-[195px] sm:min-h-[215px] transition-transform duration-500 hover:-translate-y-1">
                     <div class="flex items-center justify-between border-b border-espresso/15 pb-3">
                         <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-oxblood">6 / АБОНЕМЕНТ</span>
                         <span class="font-script text-xl text-oxblood">в своём темпе</span>
@@ -794,7 +910,7 @@
             </div>
 
             <!-- Премиальный блок оффера с ценой 4990 Р 7990 Р и двумя кнопками -->
-            <div class="mt-12 sm:mt-16 bg-ivory text-espresso p-8 sm:p-12 rounded-sm glossy-shadow border border-espresso/15">
+            <div class="reveal-item mt-12 sm:mt-16 bg-ivory text-espresso p-8 sm:p-12 rounded-sm glossy-shadow border border-espresso/15">
                 <div class="flex flex-col lg:flex-row items-center justify-between gap-8">
                     <div class="text-center lg:text-left shrink-0">
                         <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2.5 mb-2">
@@ -830,7 +946,7 @@
     <section id="workouts" class="bg-ivory text-espresso py-16 sm:py-28 border-b border-espresso/15">
         <div class="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12">
             
-            <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-14">
+            <div class="reveal-item text-center max-w-3xl mx-auto mb-12 sm:mb-14">
                 <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-oxblood block mb-3">
                     СИСТЕМА ЗАНЯТИЙ
                 </span>
@@ -840,20 +956,20 @@
             </div>
 
             <!-- 3 крупные винно-бордовые плашки -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-                <div class="bg-oxblood text-ivory p-6 sm:p-8 rounded-sm">
+            <div class="reveal-item grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                <div class="bg-oxblood text-ivory p-6 sm:p-8 rounded-sm transition-transform duration-500 hover:-translate-y-1">
                     <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-stoneWarm block mb-2.5">НАПРАВЛЕНИЕ</span>
                     <p class="font-serif text-2xl sm:text-[28px] leading-snug">
                         Комплексы для осанки и тазового дна
                     </p>
                 </div>
-                <div class="bg-oxblood text-ivory p-6 sm:p-8 rounded-sm">
+                <div class="bg-oxblood text-ivory p-6 sm:p-8 rounded-sm transition-transform duration-500 hover:-translate-y-1">
                     <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-stoneWarm block mb-2.5">РЕГУЛЯРНОСТЬ</span>
                     <p class="font-serif text-2xl sm:text-[28px] leading-snug">
                         3 раза в неделю по 20 минут
                     </p>
                 </div>
-                <div class="bg-oxblood text-ivory p-6 sm:p-8 rounded-sm">
+                <div class="bg-oxblood text-ivory p-6 sm:p-8 rounded-sm transition-transform duration-500 hover:-translate-y-1">
                     <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-stoneWarm block mb-2.5">ГРАФИК</span>
                     <p class="font-serif text-2xl sm:text-[28px] leading-snug">
                         Можно выполнять в любое время
@@ -862,52 +978,52 @@
             </div>
 
             <!-- Широкая редакционная плашка -->
-            <div class="mt-5 sm:mt-6 bg-stoneWarm/70 border border-oxblood/25 p-7 sm:p-11 rounded-sm text-center">
+            <div class="reveal-item mt-5 sm:mt-6 bg-stoneWarm/70 border border-oxblood/25 p-7 sm:p-11 rounded-sm text-center">
                 <p class="font-serif italic text-xl sm:text-4xl text-oxblood leading-snug max-w-4xl mx-auto">
                     «Тренировки — это эффективная комбинация дыхательных, мягких упражнений и нейрофитнеса»
                 </p>
             </div>
 
-            <!-- 9 пунктов: Техника направлена на (цифры без ведущих нулей: 1..9) -->
-            <div class="mt-14 sm:mt-20">
+            <!-- 9 пунктов: Техника направлена на -->
+            <div class="reveal-item mt-14 sm:mt-20">
                 <h3 class="font-serif text-3xl sm:text-4xl text-espresso mb-7 sm:mb-8">
                     Техника направлена на:
                 </h3>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4">
+                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
                         <span class="font-serif italic text-2xl text-oxblood">1</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">выравнивание положения таза</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4">
+                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
                         <span class="font-serif italic text-2xl text-oxblood">2</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">восстановление диафрагмального дыхания</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4">
+                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
                         <span class="font-serif italic text-2xl text-oxblood">3</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">снятие гипертонуса тазового дна</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4">
+                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
                         <span class="font-serif italic text-2xl text-oxblood">4</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">раскрытие грудного отдела</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4">
+                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
                         <span class="font-serif italic text-2xl text-oxblood">5</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">запуск лимфатической системы и уменьшение отечности и целлюлита</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4">
+                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
                         <span class="font-serif italic text-2xl text-oxblood">6</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">эстетическую коррекцию сколиоза</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4">
+                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
                         <span class="font-serif italic text-2xl text-oxblood">7</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">снятие болей в шее при остеохондрозе</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4">
+                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
                         <span class="font-serif italic text-2xl text-oxblood">8</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">обучение нервной системы поддерживать осанку без усилий</p>
                     </div>
-                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4">
+                    <div class="bg-white/75 border border-espresso/15 p-5 sm:p-6 rounded-sm flex items-start gap-4 transition-colors duration-300 hover:border-oxblood/40">
                         <span class="font-serif italic text-2xl text-oxblood">9</span>
                         <p class="text-base text-espresso leading-snug pt-0.5">снятие внутрибрюшного давления и формирование плоского живота</p>
                     </div>
@@ -915,7 +1031,7 @@
             </div>
 
             <!-- Полоса CTA -->
-            <div class="mt-14 pt-10 border-t border-espresso/15 flex flex-col lg:flex-row items-center justify-between gap-6">
+            <div class="reveal-item mt-14 pt-10 border-t border-espresso/15 flex flex-col lg:flex-row items-center justify-between gap-6">
                 <div class="flex items-baseline gap-4 shrink-0 whitespace-nowrap">
                     <span class="font-serif text-4xl sm:text-5xl font-semibold text-oxblood whitespace-nowrap">4990&nbsp;Р</span>
                     <span class="font-serif text-2xl text-espresso/45 line-through whitespace-nowrap">7990&nbsp;Р</span>
@@ -938,7 +1054,7 @@
     <section id="format" class="bg-oxbloodDeep text-ivory py-16 sm:py-28">
         <div class="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12">
             
-            <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-18">
+            <div class="reveal-item text-center max-w-3xl mx-auto mb-12 sm:mb-18">
                 <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-stoneWarm block mb-3">
                     ФОРМАТ И ЗАБОТА О КАЖДОЙ УЧАСТНИЦЕ
                 </span>
@@ -947,45 +1063,45 @@
                 </h2>
             </div>
 
-            <!-- 6 редакционных карточек (цифры без ведущих нулей: 1..6) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            <!-- 6 редакционных карточек -->
+            <div class="reveal-item grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                 
-                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4">
+                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4 transition-transform duration-500 hover:-translate-y-1">
                     <span class="font-serif italic text-3xl text-stoneWarm block">1</span>
                     <p class="text-base sm:text-lg text-ivory leading-relaxed">
                         Видео с тренировками загружены в закрытую группу Телеграм и VK.ru: сможете смотреть там, где удобнее
                     </p>
                 </div>
 
-                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4">
+                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4 transition-transform duration-500 hover:-translate-y-1">
                     <span class="font-serif italic text-3xl text-stoneWarm block">2</span>
                     <p class="text-base sm:text-lg text-ivory leading-relaxed">
                         Комплексы выходят 3 раза в неделю утром, заниматься сможете в удобное время
                     </p>
                 </div>
 
-                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4">
+                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4 transition-transform duration-500 hover:-translate-y-1">
                     <span class="font-serif italic text-3xl text-stoneWarm block">3</span>
                     <p class="text-base sm:text-lg text-ivory leading-relaxed">
                         Для участниц предусмотрен общий Чат, где каждая может получить обратную связь лично от меня по технике упражнений
                     </p>
                 </div>
 
-                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4">
+                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4 transition-transform duration-500 hover:-translate-y-1">
                     <span class="font-serif italic text-3xl text-stoneWarm block">4</span>
                     <p class="text-base sm:text-lg text-ivory leading-relaxed">
                         Перед началом занятий Вы получаете персональную диагностику осанки с рекомендациями, на что обратить внимание во время тренировок именно Вам
                     </p>
                 </div>
 
-                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4">
+                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4 transition-transform duration-500 hover:-translate-y-1">
                     <span class="font-serif italic text-3xl text-stoneWarm block">5</span>
                     <p class="text-base sm:text-lg text-ivory leading-relaxed">
                         Доступ к тренировкам - 1 месяц с момента оплаты
                     </p>
                 </div>
 
-                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4">
+                <div class="bg-oxblood border border-ivory/20 p-6 sm:p-8 rounded-sm space-y-3 sm:space-y-4 transition-transform duration-500 hover:-translate-y-1">
                     <span class="font-serif italic text-3xl text-stoneWarm block">6</span>
                     <p class="text-base sm:text-lg text-ivory leading-relaxed">
                         Сразу после оплаты на указанный email придет письмо с доступом в Закрытую группу
@@ -995,7 +1111,7 @@
             </div>
 
             <!-- Премиум-плашка про скидку 30% при продлении подписки -->
-            <div class="mt-8 sm:mt-10 bg-ivory text-espresso p-6 sm:p-9 rounded-sm glossy-shadow flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="reveal-item mt-8 sm:mt-10 bg-ivory text-espresso p-6 sm:p-9 rounded-sm glossy-shadow flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div class="flex items-center gap-4 text-center sm:text-left">
                     <span class="hidden sm:flex items-center justify-center w-11 h-11 rounded-full bg-oxblood text-ivory font-serif italic text-xl shrink-0">
                         30%
@@ -1016,68 +1132,68 @@
     <section class="bg-stoneWarm paper-grain text-espresso py-16 sm:py-28 border-b border-espresso/15">
         <div class="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-12">
             
-            <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-16">
+            <div class="reveal-item text-center max-w-2xl mx-auto mb-10 sm:mb-16">
                 <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-oxblood block">ПОДГОТОВКА К СТАРТУ</span>
                 <h2 class="font-serif text-3xl sm:text-5xl leading-[1.08] text-espresso mt-2 font-normal">
                     Какое оборудование понадобится
                 </h2>
             </div>
 
-            <!-- Сбалансированная журнальная сетка: 2 колонки на телефоне и планшете, 4 колонки на десктопе (без нумерации справа) -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+            <!-- Сбалансированная журнальная сетка -->
+            <div class="reveal-item grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
                 
                 <!-- 1. Коврик -->
-                <div class="bg-ivory border border-espresso/15 p-3 sm:p-4 rounded-sm glossy-shadow flex flex-col justify-between">
+                <div class="bg-ivory border border-espresso/15 p-3 sm:p-4 rounded-sm glossy-shadow flex flex-col justify-between group">
                     <div class="pb-2.5 sm:pb-3.5 border-b border-espresso/10 mb-2.5 sm:mb-3.5 min-h-[44px] sm:min-h-[56px] flex items-center justify-center text-center">
                         <span class="font-serif text-lg min-[400px]:text-xl sm:text-2xl text-espresso leading-tight">
                             Коврик
                         </span>
                     </div>
                     <div class="relative overflow-hidden aspect-square w-full bg-white rounded-sm border border-espresso/10">
-                        <img src="images/equip1.jpg" alt="Коврик для фитнеса" class="w-full h-full object-cover object-center">
+                        <img src="images/equip1.jpg" alt="Коврик для фитнеса" class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105">
                     </div>
                 </div>
 
                 <!-- 2. Мяч для пилатеса 25 см -->
-                <div class="bg-ivory border border-espresso/15 p-3 sm:p-4 rounded-sm glossy-shadow flex flex-col justify-between">
+                <div class="bg-ivory border border-espresso/15 p-3 sm:p-4 rounded-sm glossy-shadow flex flex-col justify-between group">
                     <div class="pb-2.5 sm:pb-3.5 border-b border-espresso/10 mb-2.5 sm:mb-3.5 min-h-[44px] sm:min-h-[56px] flex items-center justify-center text-center">
                         <span class="font-serif text-lg min-[400px]:text-xl sm:text-2xl text-espresso leading-tight">
                             Мяч для пилатеса 25 см
                         </span>
                     </div>
                     <div class="relative overflow-hidden aspect-square w-full bg-white rounded-sm border border-espresso/10">
-                        <img src="images/equip2.jpg" alt="Мяч для пилатеса 25 см" class="w-full h-full object-cover object-center">
+                        <img src="images/equip2.jpg" alt="Мяч для пилатеса 25 см" class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105">
                     </div>
                 </div>
 
                 <!-- 3. Мячи Франклина -->
-                <div class="bg-ivory border border-espresso/15 p-3 sm:p-4 rounded-sm glossy-shadow flex flex-col justify-between">
+                <div class="bg-ivory border border-espresso/15 p-3 sm:p-4 rounded-sm glossy-shadow flex flex-col justify-between group">
                     <div class="pb-2.5 sm:pb-3.5 border-b border-espresso/10 mb-2.5 sm:mb-3.5 min-h-[44px] sm:min-h-[56px] flex items-center justify-center text-center">
                         <span class="font-serif text-lg min-[400px]:text-xl sm:text-2xl text-espresso leading-tight">
                             Мячи Франклина
                         </span>
                     </div>
                     <div class="relative overflow-hidden aspect-square w-full bg-white rounded-sm border border-espresso/10">
-                        <img src="images/equip3.jpg" alt="Мячи Франклина" class="w-full h-full object-cover object-center">
+                        <img src="images/equip3.jpg" alt="Мячи Франклина" class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105">
                     </div>
                 </div>
 
                 <!-- 4. Эспандер ленточный -->
-                <div class="bg-ivory border border-espresso/15 p-3 sm:p-4 rounded-sm glossy-shadow flex flex-col justify-between">
+                <div class="bg-ivory border border-espresso/15 p-3 sm:p-4 rounded-sm glossy-shadow flex flex-col justify-between group">
                     <div class="pb-2.5 sm:pb-3.5 border-b border-espresso/10 mb-2.5 sm:mb-3.5 min-h-[44px] sm:min-h-[56px] flex items-center justify-center text-center">
                         <span class="font-serif text-lg min-[400px]:text-xl sm:text-2xl text-espresso leading-tight">
                             Эспандер ленточный
                         </span>
                     </div>
                     <div class="relative overflow-hidden aspect-square w-full bg-white rounded-sm border border-espresso/10">
-                        <img src="images/equip4.jpg" alt="Эспандер ленточный" class="w-full h-full object-cover object-center">
+                        <img src="images/equip4.jpg" alt="Эспандер ленточный" class="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105">
                     </div>
                 </div>
 
             </div>
 
             <!-- Блок CTA после оборудования -->
-            <div class="mt-10 sm:mt-14 bg-oxblood text-ivory p-7 sm:p-11 rounded-sm glossy-shadow">
+            <div class="reveal-item mt-10 sm:mt-14 bg-oxblood text-ivory p-7 sm:p-11 rounded-sm glossy-shadow">
                 <div class="flex flex-col xl:flex-row items-center justify-between gap-6">
                     <div class="flex items-baseline gap-4 shrink-0 whitespace-nowrap">
                         <span class="font-serif text-4xl sm:text-5xl font-semibold text-ivory whitespace-nowrap">4990&nbsp;Р</span>
@@ -1107,15 +1223,15 @@
             
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
                 
-                <!-- Круглый портрет тренера (70%) с крупной многослойной органической бордовой SVG-подложкой (100%) -->
-                <div class="lg:col-span-5">
+                <!-- Круглый портрет тренера с «дышащей» органической бордовой SVG-подложкой -->
+                <div class="reveal-item lg:col-span-5">
                     <div class="max-w-[330px] sm:max-w-[430px] mx-auto">
                         <div class="relative aspect-square w-full flex items-center justify-center">
                             
-                            <!-- Органическая многослойная SVG-подложка -->
+                            <!-- Органическая многослойная SVG-подложка с плавным дыханием -->
                             <svg viewBox="0 0 500 500" class="absolute inset-0 w-full h-full pointer-events-none select-none overflow-visible" aria-hidden="true">
-                                <path d="M 62,192 C 42,102 104,34 188,68 C 266,100 326,88 416,86 C 482,84 504,158 462,226 C 422,292 384,344 338,402 C 282,472 168,452 106,456 C 42,460 36,386 58,312 C 74,258 76,252 62,192 Z" fill="#A56B6C" opacity="0.65" />
-                                <path d="M 244,64 C 318,46 398,16 432,76 C 464,132 436,198 474,268 C 510,334 468,386 382,412 C 304,436 254,436 168,418 C 102,404 54,328 24,264 C -6,200 36,178 104,156 C 166,136 184,78 244,64 Z" fill="#5A1618" />
+                                <path class="blob-breathe-back" d="M 62,192 C 42,102 104,34 188,68 C 266,100 326,88 416,86 C 482,84 504,158 462,226 C 422,292 384,344 338,402 C 282,472 168,452 106,456 C 42,460 36,386 58,312 C 74,258 76,252 62,192 Z" fill="#A56B6C" opacity="0.65" />
+                                <path class="blob-breathe-front" d="M 244,64 C 318,46 398,16 432,76 C 464,132 436,198 474,268 C 510,334 468,386 382,412 C 304,436 254,436 168,418 C 102,404 54,328 24,264 C -6,200 36,178 104,156 C 166,136 184,78 244,64 Z" fill="#5A1618" />
                             </svg>
 
                             <!-- Круглое фото тренера (images/trainer.jpg) -->
@@ -1136,7 +1252,7 @@
                 </div>
 
                 <!-- Все 6 регалий тренера, выровненные по левому краю -->
-                <div class="lg:col-span-7 space-y-5 sm:space-y-6 text-left">
+                <div class="reveal-item lg:col-span-7 space-y-5 sm:space-y-6 text-left">
                     <div class="text-left">
                         <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-oxblood block">ВАШ ТРЕНЕР</span>
                     </div>
@@ -1191,7 +1307,7 @@
     <section id="faq" class="bg-stoneWarm/65 paper-grain text-espresso py-16 sm:py-28">
         <div class="max-w-4xl mx-auto px-4 sm:px-8">
             
-            <div class="text-center mb-10 sm:mb-16">
+            <div class="reveal-item text-center mb-10 sm:mb-16">
                 <span class="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.26em] text-oxblood block mb-2">
                     ОТВЕТЫ НА ЧАСТЫЕ ВОПРОСЫ
                 </span>
@@ -1200,7 +1316,7 @@
                 </h2>
             </div>
 
-            <div class="bg-ivory rounded-sm border border-espresso/15 divide-y divide-espresso/15 px-5 sm:px-10 glossy-shadow">
+            <div class="reveal-item bg-ivory rounded-sm border border-espresso/15 divide-y divide-espresso/15 px-5 sm:px-10 glossy-shadow">
                 
                 <!-- 1 -->
                 <div class="faq-row open py-5 sm:py-7">
@@ -1327,12 +1443,12 @@
 
     <!-- ==================== 10. ФИНАЛЬНЫЙ ОТДЕЛЬНЫЙ ПРОДАЮЩИЙ БЛОК ПЕРЕД ФУТЕРОМ ==================== -->
     <section class="bg-oxblood text-ivory py-20 sm:py-28 border-t border-ivory/15 relative overflow-hidden">
-        <div class="max-w-[1140px] mx-auto px-4 sm:px-8 lg:px-12 relative z-10">
+        <div class="reveal-item max-w-[1140px] mx-auto px-4 sm:px-8 lg:px-12 relative z-10">
             <div class="bg-oxbloodDeep/90 border border-ivory/25 p-3 sm:p-4 rounded-sm glossy-shadow">
                 <div class="border border-ivory/20 px-6 py-12 sm:px-14 sm:py-16 text-center space-y-7">
                     
                     <div class="inline-flex items-center gap-2.5 rounded-full border border-ivory/30 bg-oxblood px-5 py-1.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-ivory"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-ivory animate-pulse"></span>
                         <span class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.24em] text-ivory">
                             СТАРТ КЛУБА — 11 ЯНВАРЯ • ДОСТУП 1 МЕСЯЦ
                         </span>
@@ -1418,7 +1534,7 @@
     </div>
 
     <script>
-        // Управление полноэкранным меню-шторкой
+        // 1. Управление полноэкранным меню-шторкой
         const drawer = document.getElementById('fullscreenDrawer');
         const openDrawerBtn = document.getElementById('openDrawerBtn');
         const closeDrawerBtn = document.getElementById('closeDrawerBtn');
@@ -1442,7 +1558,7 @@
         if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
         drawerLinks.forEach(link => link.addEventListener('click', closeDrawer));
 
-        // Аккордеон FAQ
+        // 2. Аккордеон FAQ
         const faqRows = document.querySelectorAll('.faq-row');
         faqRows.forEach(row => {
             const btn = row.querySelector('.faq-btn');
@@ -1454,7 +1570,7 @@
             });
         });
 
-        // Лайтбокс для просмотра кейсов и отзывов
+        // 3. Лайтбокс для просмотра кейсов и отзывов
         const photoLightbox = document.getElementById('photoLightbox');
         const lightboxImg = document.getElementById('lightboxImg');
         const closeLightboxBtn = document.getElementById('closeLightboxBtn');
@@ -1483,6 +1599,42 @@
                 }
             });
         }
+
+        // 4. Журнальный Scroll Reveal (плавное появление блоков при прокрутке)
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.12,
+            rootMargin: '0px 0px -40px 0px'
+        });
+
+        document.querySelectorAll('.reveal-item').forEach(el => {
+            revealObserver.observe(el);
+        });
+
+        // 5. Линия прогресса чтения вверху шапки + деликатный параллакс редакционного фото
+        const progressBar = document.getElementById('scrollProgressBar');
+        const parallaxCard = document.querySelector('.parallax-card');
+
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            if (progressBar && docHeight > 0) {
+                const progress = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+                progressBar.style.width = progress + '%';
+            }
+
+            if (parallaxCard && window.innerWidth >= 1024) {
+                const rect = parallaxCard.getBoundingClientRect();
+                const offset = (rect.top - window.innerHeight / 2) * -0.04;
+                parallaxCard.style.transform = `translateY(${offset.toFixed(1)}px)`;
+            }
+        }, { passive: true });
     </script>
 </body>
 </html>
